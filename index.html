@@ -1,279 +1,940 @@
-<!doctype html>
+<!DOCTYPE html>
+<!--
+  قالب منيو أوردر (قالب منيو موحد)
+  - سلة + أحجام + إضافات + ملاحظات صنف
+  - داخل المكان (اختيار ترابيزة) أو توصيل/تيك أواي
+  - معاينة الرسالة ونسخها، والإرسال على واتساب المطعم
+  طريقة الاستخدام: افتح الملف، عدّل SITE وCATEGORIES وMENU_ITEMS في الـscript،
+  وبعدين ارفعه كـ index.html في ريبو المطعم (GitHub Pages).
+-->
+
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>أوربانو كافيه آند ريستورانت · المنيو</title>
-<meta name="description" content="منيو أوربانو كافيه آند ريستورانت — الإسماعيلية: كافيه ومطعم — فطار وحلويات ومشروبات. الأسعار من منيو المطعم المنشور.">
-<meta name="theme-color" content="#0f0c0a">
-<meta property="og:title" content="أوربانو كافيه آند ريستورانت · المنيو">
-<meta property="og:description" content="كافيه ومطعم — فطار وحلويات ومشروبات">
-<meta property="og:type" content="restaurant.menu">
+<meta name="theme-color" content="#6B4A8F">
+<meta name="description" content="أوربانو كافيه آند ريستورانت: منيو بالأصناف والأسعار، اطلب من الترابيزة أو توصيل.">
+<title id="pageTitle"></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#FBF7F1; --band:#F3EBDF; --ink:#191411; --muted:#7B6E60;
-  --line:#E7DBCB; --brand:#AC130D; --brand-dk:#7C0E09; --white:#fff;
-  --maxw:1000px;
-  --font-body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
-  --font-display:'Amiri','IBM Plex Sans Arabic',serif;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7;padding-bottom:78px;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit;text-decoration:none}
-h1,h2,h3{margin:0;font-weight:700}
-button{font:inherit}
-
-/* ---------- top bar ---------- */
-.topbar{position:fixed;inset-inline:0;top:0;z-index:60;padding-top:env(safe-area-inset-top);
-  background:linear-gradient(to bottom,rgba(10,8,6,.55),rgba(10,8,6,0));transition:background .25s ease,border-color .25s ease}
-.topbar.on{background:rgba(251,247,241,.95);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);
-  box-shadow:0 6px 24px -18px rgba(25,20,17,.5)}
-.tb-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px 6px}
-.brand{display:flex;align-items:center;gap:9px;color:#fff;transition:color .25s}
-.topbar.on .brand{color:var(--ink)}
-.brand img{width:30px;height:30px;border-radius:8px;object-fit:cover}
-.brand span{font-family:var(--font-display);font-size:21px;line-height:1;padding-top:2px}
-.icon-btn{background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;cursor:pointer;transition:.2s}
-.topbar.on .icon-btn{background:rgba(25,20,17,.06);color:var(--ink)}
-.rail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 18px;scroll-snap-type:x proximity;height:0;opacity:0;overflow-y:hidden;transition:height .2s ease,opacity .2s ease,padding .2s ease}
-.topbar.on .rail{height:46px;opacity:1;padding:4px 18px 10px}
-.rail::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;scroll-snap-align:center;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;
-  color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);transition:.2s}
-.topbar.on .chip{color:var(--ink);background:#fff;border-color:var(--line)}
-.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
-.topbar.on .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
-
-/* ---------- hero ---------- */
-.hero{position:relative;min-height:min(80vh,640px);display:flex;align-items:flex-end;background:#0f0c0a;overflow:hidden}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.hero-grad{position:absolute;inset:0;background:
-  linear-gradient(to top,rgba(12,9,7,.96) 0%,rgba(12,9,7,.78) 30%,rgba(12,9,7,.18) 62%,rgba(12,9,7,.55) 100%)}
-.hero-in{position:relative;width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px 30px}
-.kicker{display:inline-block;font-size:11.5px;letter-spacing:.16em;color:rgba(255,255,255,.72);margin-bottom:10px}
-.hero h1{font-family:var(--font-display);color:#fff;font-size:clamp(54px,17vw,104px);line-height:.95;letter-spacing:0}
-.hero .tag{color:rgba(255,255,255,.86);font-size:15px;margin:10px 0 0;max-width:26ch}
-.hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:rgba(255,255,255,.6);font-size:12.5px;margin-top:14px}
-.hero-cta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;
-  border:1px solid transparent;transition:.2s}
-.btn.primary{background:var(--brand);color:#fff;box-shadow:0 10px 26px -14px rgba(172,19,13,.9)}
-.btn.primary:hover{background:var(--brand-dk)}
-.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(6px)}
-.btn.ghost:hover{background:rgba(255,255,255,.18)}
-
-/* ---------- sections ---------- */
-.sec{background:var(--paper);scroll-margin-top:108px}
-.sec.alt{background:var(--band)}
-.sec-in{max-width:var(--maxw);margin:0 auto;padding:34px 20px 8px}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.num{display:block;font-family:var(--font-display);font-size:13px;letter-spacing:.16em;color:var(--brand);margin-bottom:2px}
-.sec-head h2{font-family:var(--font-display);font-size:clamp(27px,7.4vw,38px);line-height:1.15}
-.cnt{font-size:12px;color:var(--muted);white-space:nowrap;padding-bottom:5px}
-.items{list-style:none;margin:0;padding:0}
-.item{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid rgba(231,219,203,.75);height:100%}
-.sec.alt .item{border-bottom-color:rgba(214,199,178,.7)}
-.item:last-child{border-bottom:0}
-.thumb{flex:0 0 92px;width:92px;height:92px;border-radius:17px;overflow:hidden;background:#e8ddcd;position:relative;
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 16px -12px rgba(25,20,17,.6)}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb.empty{display:grid;place-items:center;background:linear-gradient(135deg,#f4ead9,#e9dcc6);border:1px solid #e7dbcb}
-.thumb.empty span{font-family:var(--font-display);font-size:30px;line-height:1;color:var(--brand);opacity:.42}
-.ibody{flex:1;min-width:0}
-.irow{display:flex;align-items:baseline;gap:8px}
-.irow h3{font-size:16.5px;font-weight:600;line-height:1.5}
-.lead{flex:1;min-width:10px;border-bottom:1px dotted #d8c8b1;transform:translateY(-5px)}
-.price{font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
-.price i{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-inline-start:3px}
-.price.from{font-size:13.5px;color:var(--brand)}
-.price.from i{color:var(--brand);opacity:.7}
-.idesc{margin:3px 0 0;font-size:13px;line-height:1.75;color:var(--muted);overflow-wrap:break-word}
-.vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.vars span{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--muted)}
-.vars b{font-weight:600;color:var(--ink)}
-.vars em{font-style:normal;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
-.items.dense .item{padding:11px 0}
-.items.dense .thumb{flex-basis:56px;width:56px;height:56px;border-radius:13px}
-.items.dense .irow h3{font-size:15px}
-
-/* ---------- photo band ---------- */
-.band{margin:14px 0 0;position:relative;background:#e8ddcd;overflow:hidden}
-.band img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
-.band figcaption{position:absolute;inset-inline-start:16px;bottom:14px;padding:7px 14px;border-radius:999px;
-  background:rgba(12,9,7,.62);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600}
-@media(min-width:760px){
-  .band{max-width:var(--maxw);margin:18px auto 0;border-radius:20px}
-  .band img{aspect-ratio:21/9}
+:root {
+  --paper: #FBFAF7;
+  --ink: #26201B;
+  --ink-2: #6B635B;
+  --line: #E7E2DA;
+  --fill: #F2EEE8;
+  --brand: #6B4A8F;
+  --wa: #1F8F4C;
+  --danger: #B3261E;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
 }
 
-/* ---------- footer ---------- */
-.foot{background:#12100e;color:#f6efe6;margin-top:34px;padding:38px 20px 100px}
-.foot-in{max-width:var(--maxw);margin:0 auto}
-.foot h2{font-family:var(--font-display);font-size:clamp(28px,8vw,40px);line-height:1.1;margin-bottom:4px}
-.foot .sub{color:rgba(246,239,230,.55);font-size:13.5px;margin:0 0 22px}
-.branches{display:grid;gap:10px}
-@media(min-width:760px){.branches{grid-template-columns:1fr 1fr}}
-.branch{display:block;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px 16px 14px;transition:.2s}
-.branch:hover{background:rgba(255,255,255,.09)}
-.b-name{display:block;font-weight:600;font-size:15px}
-.b-addr{display:block;color:rgba(246,239,230,.58);font-size:13px;margin-top:2px}
-.b-cta{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:13px;font-weight:600;color:#fff;
-  background:var(--brand);padding:9px 14px;border-radius:11px}
-.note{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09);color:rgba(246,239,230,.42);font-size:11.5px;line-height:1.8}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-padding-top: 130px; }
+html.lock { overflow: hidden; }
 
-/* ---------- order bar ---------- */
-.orderbar{position:fixed;inset-inline:0;bottom:0;z-index:60;display:flex;align-items:center;gap:8px;justify-content:center;
-  padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(18,16,14,.94);backdrop-filter:blur(14px);
-  border-top:1px solid rgba(255,255,255,.08)}
-.orderbar .lbl{color:rgba(246,239,230,.6);font-size:12px;white-space:nowrap}
-.orderbar a{flex:1;max-width:180px;text-align:center;background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;padding:11px 10px;border-radius:12px}
-.orderbar a:last-child{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
-
-/* ---------- search ---------- */
-.searchwrap{position:fixed;inset-inline:0;top:0;z-index:70;background:rgba(251,247,241,.98);backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:8px;
-  transform:translateY(-105%);transition:transform .22s ease}
-.searchwrap.open{transform:translateY(0)}
-.searchwrap input{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-size:15px;font-family:inherit;color:var(--ink)}
-.searchwrap input:focus{outline:2px solid rgba(172,19,13,.35);outline-offset:1px}
-.searchwrap button{border:0;background:rgba(25,20,17,.06);border-radius:12px;padding:0 14px;font-size:13px;color:var(--ink);cursor:pointer}
-.empty{display:none;text-align:center;color:var(--muted);padding:56px 20px;font-size:14px}
-.empty.on{display:block}
-
-/* ---------- motion ---------- */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .searchwrap{transition:none}
+body {
+  margin: 0;
+  background: #E9E5DE;
+  color: var(--ink);
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- wide ---------- */
-@media(min-width:760px){
-  .sec-in{padding:44px 28px 10px}
-  .items{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
-  .thumb{flex-basis:104px;width:104px;height:104px;border-radius:18px}
-  .irow h3{font-size:17.5px}
-  .idesc{font-size:13.5px}
-  .strip{gap:12px;padding:0 28px}
-  .hero-in{padding:0 28px 44px}
-  .hero .tag{font-size:17px}
-}
-@media(min-width:1100px){
-  .hero{min-height:600px}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+.hidden { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin-inline: auto;
+  background: var(--paper);
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
 }
 
-/* no hero photo: keep the menu above the fold */
-.hero.no-hero{min-height:0;background:linear-gradient(158deg,#141110 0%,#241a15 55%,var(--brand) 160%)}
-.hero.no-hero .hero-grad{display:none}
-.hero.no-hero .hero-in{padding:96px 20px 30px}
-.hero.no-hero h1{font-size:clamp(44px,13vw,68px)}
-:root{--brand:#6B4A8F;--brand-dk:#4a3364}</style>
+/* ---------- Header ---------- */
+.top { padding: 28px 20px 20px; border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 30px; font-weight: 700; line-height: 1.25; letter-spacing: -0.2px; }
+.top .sub { margin-top: 4px; color: var(--ink-2); }
+.top .hours { margin-top: 2px; color: var(--ink-2); font-size: 13px; }
+
+.mode {
+  display: grid; grid-template-columns: 1fr 1fr;
+  margin-top: 20px; padding: 3px;
+  background: var(--fill); border-radius: var(--r-md);
+}
+.mode button {
+  padding: 9px 8px; border-radius: 9px;
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+  transition: background .15s, color .15s;
+}
+.mode button[aria-checked="true"] {
+  background: #fff; color: var(--ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38,32,27,.12);
+}
+
+.mode-extra {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 12px; font-size: 14px; color: var(--ink-2);
+}
+.select {
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  border-radius: var(--r-sm); padding: 7px 10px; font-size: 14px; font-weight: 500;
+}
+
+/* ---------- Sticky search + tabs ---------- */
+.sticky {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(251,250,247,.96);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.search { position: relative; padding: 12px 20px 4px; }
+.search input {
+  width: 100%; height: 42px;
+  border: 1px solid var(--line); background: #fff; border-radius: var(--r-md);
+  padding-inline: 40px 38px; font-size: 14px;
+}
+.search input::placeholder { color: #9A9188; }
+.search input:focus { outline: none; border-color: var(--brand); }
+.search .ico-search { position: absolute; inset-inline-start: 32px; top: 33px; transform: translateY(-50%); color: var(--ink-2); }
+.search .clear {
+  position: absolute; inset-inline-end: 24px; top: 33px; transform: translateY(-50%);
+  width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink-2);
+}
+
+.tabs { display: flex; gap: 22px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; padding: 10px 0 11px;
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+}
+.tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand); }
+
+/* ---------- Offer ---------- */
+.offer {
+  margin: 20px 20px 0; padding: 16px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.offer-label { font-size: 12px; color: var(--ink-2); }
+.offer h2 { font-size: 15px; font-weight: 600; line-height: 1.5; margin-top: 2px; }
+.offer .price { margin-top: 4px; font-size: 14px; }
+.offer .price strong { font-weight: 700; font-size: 17px; }
+.offer .price s { color: var(--ink-2); margin-inline-start: 8px; font-size: 13px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border-radius: var(--r-md);
+  font-size: 15px; font-weight: 600; transition: opacity .15s, background .15s;
+}
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { opacity: .92; }
+.btn-wa { background: var(--wa); color: #fff; }
+.btn-wa:hover { opacity: .92; }
+.btn-line { border: 1px solid var(--line); background: #fff; }
+.btn-line:hover { background: var(--fill); }
+.btn-sm { min-height: 38px; padding: 0 14px; font-size: 14px; flex: none; }
+.btn-block { width: 100%; }
+
+/* ---------- List ---------- */
+.list-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 26px 20px 6px;
+}
+.list-head h2 { font-size: 18px; font-weight: 600; }
+.list-head span { font-size: 13px; color: var(--ink-2); }
+
+.items { padding: 0 20px; }
+.item {
+  display: flex; gap: 14px; padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 0; }
+.item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.item-name { text-align: start; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.item-tag { font-size: 12px; color: var(--brand); font-weight: 500; margin-top: 1px; }
+.item-desc {
+  margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.item-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.item-price { font-size: 15px; font-weight: 600; }
+.item-price small { font-size: 12px; font-weight: 400; color: var(--ink-2); margin-inline-start: 3px; }
+
+.thumb {
+  flex: none; width: 96px; height: 96px; border-radius: var(--r-md);
+  background: var(--fill); overflow: hidden; display: grid; place-items: center;
+  font-size: 26px; font-weight: 600; color: var(--ink-2);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.round {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+}
+.round:hover { background: var(--fill); }
+.round.fill { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.stepper { display: inline-flex; align-items: center; gap: 8px; }
+.stepper .n { min-width: 20px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.empty { text-align: center; padding: 56px 20px; color: var(--ink-2); }
+.empty h3 { color: var(--ink); font-size: 16px; font-weight: 600; }
+.empty p { margin: 4px 0 18px; font-size: 14px; }
+
+.foot { margin-top: 24px; padding: 20px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--ink-2); }
+.foot strong { display: block; color: var(--ink); font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.foot .credit { margin-top: 10px; font-size: 12px; }
+
+/* ---------- Cart bar ---------- */
+.cartbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
+  max-width: 480px; margin-inline: auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--paper) 70%, rgba(251,250,247,0));
+}
+.cartbar button {
+  width: 100%; min-height: 54px; padding: 0 18px;
+  background: var(--brand); color: #fff; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; box-shadow: 0 4px 14px rgba(38,32,27,.22);
+}
+.cartbar .count {
+  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px;
+  background: rgba(255,255,255,.18); display: inline-grid; place-items: center;
+  font-size: 13px; margin-inline-end: 10px; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Sheets ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(38,32,27,.5);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fade .2s ease-out;
+}
+.sheet {
+  width: 100%; max-width: 480px; max-height: 92vh;
+  background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: rise .28s cubic-bezier(.2,.8,.2,1);
+}
+.sheet-scroll { overflow-y: auto; flex: 1; }
+.sheet-foot {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line); background: var(--paper);
+}
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+}
+.sheet-head h3 { font-size: 18px; font-weight: 600; }
+.sheet-head p { font-size: 13px; color: var(--ink-2); }
+
+.cover { position: relative; height: 190px; background: var(--fill); }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover .noimg { height: 100%; display: grid; place-items: center; font-size: 44px; font-weight: 600; color: var(--ink-2); }
+.cover .close {
+  position: absolute; top: 12px; inset-inline-start: 12px;
+  width: 36px; height: 36px; border-radius: 50%; background: #fff;
+  display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+
+.pad { padding: 20px; }
+.m-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.m-title h3 { font-size: 21px; font-weight: 700; line-height: 1.4; }
+.m-title .p { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.m-title .p small { font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.m-desc { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+
+.group { margin-top: 24px; }
+.group h4 { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; }
+.group h4 span { font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.opts { margin-top: 6px; }
+
+.opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px;
+}
+.opts .opt:last-child { border-bottom: 0; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.mark {
+  flex: none; width: 20px; height: 20px; border: 1.5px solid #B9B1A6; background: #fff;
+  display: grid; place-items: center;
+}
+.opt.radio .mark { border-radius: 50%; }
+.opt.check .mark { border-radius: 5px; }
+.opt input:checked + .mark { border-color: var(--brand); background: var(--brand); }
+.opt input:checked + .mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.opt.check input:checked + .mark::after { width: 5px; height: 9px; border-radius: 0; background: none; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+.opt input:focus-visible + .mark { outline: 2px solid var(--brand); outline-offset: 2px; }
+.opt .nm { flex: 1; }
+.opt .pr { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.field label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.field input {
+  width: 100%; height: 44px; border: 1px solid var(--line); background: #fff;
+  border-radius: var(--r-md); padding: 0 14px; font-size: 14px;
+}
+.field input:focus { outline: none; border-color: var(--brand); }
+.field + .field { margin-top: 14px; }
+
+.add-row { display: flex; align-items: center; gap: 14px; }
+.add-row .btn { flex: 1; justify-content: space-between; }
+
+/* ---------- Cart ---------- */
+.line { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.line:last-child { border-bottom: 0; }
+.line .info { flex: 1; min-width: 0; }
+.line h4 { font-size: 15px; font-weight: 600; }
+.line .det { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.line .tot { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.line .stepper { align-self: center; }
+
+.panel { margin-top: 20px; }
+.panel h4 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.sum { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.sum div { display: flex; justify-content: space-between; padding: 3px 0; color: var(--ink-2); }
+.sum .grand { color: var(--ink); font-size: 17px; font-weight: 700; padding-top: 10px; }
+.link-danger { color: var(--danger); font-size: 14px; font-weight: 500; }
+.stack { display: grid; gap: 8px; }
+
+.preview {
+  background: var(--fill); border-radius: var(--r-md); padding: 16px;
+  font-size: 14px; line-height: 1.8; white-space: pre-line;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  z-index: 70; max-width: calc(100% - 32px);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px;
+  font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (min-width: 560px) {
+  .overlay { align-items: center; }
+  .sheet { border-radius: var(--r-lg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
 </head>
 <body>
-<div class="topbar" id="topbar">
-  <div class="tb-in">
-    <a class="brand" href="#top"><span>أوربانو كافيه آند ريستورانت</span></a>
-    <button class="icon-btn" id="searchBtn" aria-label="ابحث في المنيو">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+
+<div class="app">
+
+  <header class="top">
+    <h1 id="brandName"></h1>
+    <p class="sub" id="brandTagline"></p>
+    <p class="hours" id="brandHours"></p>
+
+    <div class="mode" role="radiogroup" aria-label="نوع الطلب">
+      <button id="modeTableBtn" role="radio" aria-checked="true" onclick="setOrderMode('table')">داخل الكافيه</button>
+      <button id="modeDeliveryBtn" role="radio" aria-checked="false" onclick="setOrderMode('delivery')">توصيل / تيك أواي</button>
+    </div>
+
+    <div id="tableSelectorBox" class="mode-extra">
+      <label for="tableNumberSelect">رقم الترابيزة</label>
+      <select id="tableNumberSelect" class="select" onchange="updateTableNumber(this.value)"></select>
+    </div>
+    <p id="deliveryHintBox" class="mode-extra hidden">اكتب العنوان ورقم الموبايل في السلة، والأوردر بيوصل على واتساب الكافيه.</p>
+  </header>
+
+  <div class="sticky">
+    <div class="search">
+      <svg class="ico-search" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="ابحث في المنيو" oninput="handleSearch(this.value)" aria-label="بحث في المنيو">
+      <button id="clearSearchBtn" class="clear hidden" onclick="clearSearch()" aria-label="مسح البحث">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="categoryTabs" class="tabs" role="tablist" aria-label="الأقسام"></div>
+  </div>
+
+
+  <main>
+    <div class="list-head">
+      <h2 id="currentCategoryTitle">كل الأصناف</h2>
+      <span id="itemsCountLabel"></span>
+    </div>
+    <ul id="menuContainer" class="items"></ul>
+
+    <div id="emptyState" class="empty hidden">
+      <h3>مفيش نتائج</h3>
+      <p>جرّب كلمة تانية أو اختار قسم مختلف.</p>
+      <button class="btn btn-line btn-sm" onclick="resetFilters()">عرض كل المنيو</button>
+    </div>
+
+  <section id="noticeBox" class="offer" aria-label="ملاحظة" style="display:block">
+    <p class="offer-label" id="noticeLabel"></p>
+    <h2 id="noticeTitle"></h2>
+    <p class="price" id="noticeText" style="font-size:13px;color:var(--ink-2);line-height:1.6"></p>
+  </section>
+
+
+  </main>
+
+  <footer class="foot">
+    <strong id="footerTitle"></strong>
+    <span id="footerLine"></span>
+    <p class="credit" id="footerCredit"></p>
+  </footer>
+
+  <div id="floatingCartBar" class="cartbar hidden">
+    <button onclick="openCartDrawer()">
+      <span><span class="count" id="cartBadgeCount">0</span>مراجعة الطلب</span>
+      <span><span id="cartBarTotal">0</span> ج.م</span>
     </button>
   </div>
-  <nav class="rail" id="rail" aria-label="أقسام المنيو"><a class="chip" href="#s1">Coffee</a><a class="chip" href="#s2">الطاسات</a><a class="chip" href="#s3">Chilled drinks</a><a class="chip" href="#s4">Ice Coffee</a><a class="chip" href="#s5">Hot Drinks</a><a class="chip" href="#s6">Main Dishes</a><a class="chip" href="#s7">Desserts</a><a class="chip" href="#s8">Burger</a><a class="chip" href="#s9">Sandwiches</a><a class="chip" href="#s10">Appetizers</a><a class="chip" href="#s11">Salad</a><a class="chip" href="#s12">Breakfast</a><a class="chip" href="#s13">شوربة</a><a class="chip" href="#s14">وجبات الأطفال</a><a class="chip" href="#s15">Pasta</a><a class="chip" href="#s16">Pizza</a><a class="chip" href="#s17">Soft drinks</a><a class="chip" href="#s18">Cocktails</a><a class="chip" href="#s19">Ice cream</a><a class="chip" href="#s20">Milkshake</a></nav>
 </div>
 
-<div class="searchwrap" id="searchwrap">
-  <input id="q" type="search" inputmode="search" placeholder="ابحث عن صنف…" aria-label="ابحث في المنيو">
-  <button id="qclose">إلغاء</button>
-</div>
+<!-- Item sheet -->
+<div id="itemModal" class="overlay hidden" onclick="closeModalOnBackdrop(event,'itemModal')">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalItemName">
+    <div class="sheet-scroll">
+      <div class="cover" id="modalCover"></div>
+      <div class="pad">
+        <div class="m-title">
+          <h3 id="modalItemName"></h3>
+          <div class="p"><span id="modalBasePrice"></span> <small>ج.م</small></div>
+        </div>
+        <p id="modalItemDesc" class="m-desc"></p>
 
-<header class="hero no-hero" id="top">
-  
-  <div class="hero-grad"></div>
-  <div class="hero-in">
-    <span class="kicker">المنيو</span>
-    <h1>أوربانو كافيه آند ريستورانت</h1>
-    <p class="tag">كافيه ومطعم — فطار وحلويات ومشروبات</p>
-    <div class="hero-meta"><span>174 صنفًا في 20 قسمًا</span><span>الإسماعيلية</span><span>توصيل وتيك أواي</span></div>
-    <div class="hero-cta"><a class="btn primary" href="https://wa.me/201225457722" target="_blank" rel="noopener">اطلب من أوربانو — الإسماعيلية</a></div>
+        <div id="modalSizesSection" class="group">
+          <h4>الحجم <span>اختيار واحد</span></h4>
+          <div class="opts" id="modalSizesContainer"></div>
+        </div>
+
+        <div id="modalAddonsSection" class="group">
+          <h4>إضافات <span>اختياري</span></h4>
+          <div class="opts" id="modalAddonsContainer"></div>
+        </div>
+
+        <div class="group field">
+          <label for="modalItemNote">ملاحظات على الصنف</label>
+          <input id="modalItemNote" type="text" placeholder="مثال: سكر زيادة، بدون ثلج">
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <div class="add-row">
+        <div class="stepper">
+          <button class="round" onclick="changeModalQty(-1)" aria-label="تقليل الكمية"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <span class="n" id="modalQtyValue">1</span>
+          <button class="round fill" onclick="changeModalQty(1)" aria-label="زيادة الكمية"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <button class="btn btn-primary" onclick="confirmAddItemToCart()">
+          <span>أضف للسلة</span><span><span id="modalTotalBtnPrice">0</span> ج.م</span>
+        </button>
+      </div>
+    </div>
   </div>
-</header>
-
-<main id="menu">
-<section class="sec" id="s1" data-sec="Coffee"><div class="sec-in"><div class="sec-head"><div><span class="num">01</span><h2>Coffee</h2></div><span class="cnt">13 أصناف</span></div><ul class="items"><li class="item" data-k="قهوة تركي "><div class="thumb empty" aria-hidden="true"><span>ق</span></div><div class="ibody"><div class="irow"><h3>قهوة تركي</h3><span class="lead"></span></div></div></li><li class="item" data-k="قهوة فليفرز "><div class="thumb empty" aria-hidden="true"><span>ق</span></div><div class="ibody"><div class="irow"><h3>قهوة فليفرز</h3><span class="lead"></span></div></div></li><li class="item" data-k="اسبرسو "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اسبرسو</h3><span class="lead"></span></div></div></li><li class="item" data-k="ماكياتو "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ماكياتو</h3><span class="lead"></span></div></div></li><li class="item" data-k="افوكادو اسبرسو "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>افوكادو اسبرسو</h3><span class="lead"></span><span class="price">62<i>ج.م</i></span></div></div></li><li class="item" data-k="لاتيه "><div class="thumb empty" aria-hidden="true"><span>ل</span></div><div class="ibody"><div class="irow"><h3>لاتيه</h3><span class="lead"></span><span class="price">64<i>ج.م</i></span></div></div></li><li class="item" data-k="كابتشينو "><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كابتشينو</h3><span class="lead"></span><span class="price">72<i>ج.م</i></span></div></div></li><li class="item" data-k="موكا "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>موكا</h3><span class="lead"></span><span class="price">74<i>ج.م</i></span></div></div></li><li class="item" data-k="نيسكافية "><div class="thumb empty" aria-hidden="true"><span>ن</span></div><div class="ibody"><div class="irow"><h3>نيسكافية</h3><span class="lead"></span><span class="price">59<i>ج.م</i></span></div></div></li><li class="item" data-k="اسبانش لاتيه "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اسبانش لاتيه</h3><span class="lead"></span><span class="price">74<i>ج.م</i></span></div></div></li><li class="item" data-k="امريكانو "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>امريكانو</h3><span class="lead"></span><span class="price">54<i>ج.م</i></span></div></div></li><li class="item" data-k="ماتشا "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ماتشا</h3><span class="lead"></span><span class="price from">السعر على واتساب</span></div></div></li><li class="item" data-k="V60 "><div class="thumb empty" aria-hidden="true"><span>V</span></div><div class="ibody"><div class="irow"><h3>V60</h3><span class="lead"></span><span class="price from">السعر على واتساب</span></div></div></li></ul></div></section><section class="sec alt" id="s2" data-sec="الطاسات"><div class="sec-in"><div class="sec-head"><div><span class="num">02</span><h2>الطاسات</h2></div><span class="cnt">5 أصناف</span></div><ul class="items"><li class="item" data-k="طاسة سجق بالبسطرمة طاسة سجق مع المزيج من الجبن الشيدر"><div class="thumb empty" aria-hidden="true"><span>ط</span></div><div class="ibody"><div class="irow"><h3>طاسة سجق بالبسطرمة</h3><span class="lead"></span><span class="price">185<i>ج.م</i></span></div><p class=idesc>طاسة سجق مع المزيج من الجبن الشيدر</p></div></li><li class="item" data-k="طاسة كرسبي هالبينو قطع الفراخ الكرسبي و المزيج من الشيدر والهاليبينو"><div class="thumb empty" aria-hidden="true"><span>ط</span></div><div class="ibody"><div class="irow"><h3>طاسة كرسبي هالبينو</h3><span class="lead"></span><span class="price">188<i>ج.م</i></span></div><p class=idesc>قطع الفراخ الكرسبي و المزيج من الشيدر والهاليبينو</p></div></li><li class="item" data-k="طاسة ميكس لحوم هوت دوج و سجق و سلامي و اللحمة المفرومة مع المزيج من الجبن الشيدر"><div class="thumb empty" aria-hidden="true"><span>ط</span></div><div class="ibody"><div class="irow"><h3>طاسة ميكس لحوم</h3><span class="lead"></span><span class="price">192<i>ج.م</i></span></div><p class=idesc>هوت دوج و سجق و سلامي و اللحمة المفرومة مع المزيج من الجبن الشيدر</p></div></li><li class="item" data-k="طاسة شريمب قطع الجمبري مع المزيج من الجبن الشيدر"><div class="thumb empty" aria-hidden="true"><span>ط</span></div><div class="ibody"><div class="irow"><h3>طاسة شريمب</h3><span class="lead"></span><span class="price">219<i>ج.م</i></span></div><p class=idesc>قطع الجمبري مع المزيج من الجبن الشيدر</p></div></li><li class="item" data-k="طاسة فرايز تشيز بطاطس مع المزيج من الجبنة الموتزريلا و الشيدر و الريكفورد و صوص الشيدر"><div class="thumb empty" aria-hidden="true"><span>ط</span></div><div class="ibody"><div class="irow"><h3>طاسة فرايز تشيز</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div><p class=idesc>بطاطس مع المزيج من الجبنة الموتزريلا و الشيدر و الريكفورد و صوص الشيدر</p></div></li></ul></div></section><section class="sec" id="s3" data-sec="Chilled drinks"><div class="sec-in"><div class="sec-head"><div><span class="num">03</span><h2>Chilled drinks</h2></div><span class="cnt">3 أصناف</span></div><ul class="items dense"><li class="item compact" data-k="سموزي "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سموزي</h3><span class="lead"></span><span class="price">119<i>ج.م</i></span></div></div></li><li class="item compact" data-k="سموزي بلو بيري "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سموزي بلو بيري</h3><span class="lead"></span><span class="price">119<i>ج.م</i></span></div></div></li><li class="item compact" data-k="مانجو دراجون فروت "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مانجو دراجون فروت</h3><span class="lead"></span><span class="price">74<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s4" data-sec="Ice Coffee"><div class="sec-in"><div class="sec-head"><div><span class="num">04</span><h2>Ice Coffee</h2></div><span class="cnt">13 أصناف</span></div><ul class="items"><li class="item" data-k="ايس لاتيه "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس لاتيه</h3><span class="lead"></span><span class="price">74<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس موكا "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس موكا</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس اسبانش لاتيه "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس اسبانش لاتيه</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس كراميل ميكاتو "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس كراميل ميكاتو</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس اميركان كوفي "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس اميركان كوفي</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس وايت موكا "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس وايت موكا</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس كوكوت كوفي "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس كوكوت كوفي</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li><li class="item" data-k="ايس ماتشا "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايس ماتشا</h3><span class="lead"></span><span class="price from">السعر على واتساب</span></div></div></li><li class="item" data-k="اسبريسو اورانج "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اسبريسو اورانج</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item" data-k="فرابتشينو كلاسيك "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فرابتشينو كلاسيك</h3><span class="lead"></span><span class="price">86<i>ج.م</i></span></div></div></li><li class="item" data-k="كراميل "><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كراميل</h3><span class="lead"></span><span class="price">16<i>ج.م</i></span></div></div></li><li class="item" data-k="شوكلت "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوكلت</h3><span class="lead"></span><span class="price">16<i>ج.م</i></span></div></div></li><li class="item" data-k="موكا اوريو "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>موكا اوريو</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec" id="s5" data-sec="Hot Drinks"><div class="sec-in"><div class="sec-head"><div><span class="num">05</span><h2>Hot Drinks</h2></div><span class="cnt">7 أصناف</span></div><ul class="items dense"><li class="item compact" data-k="شاي "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شاي</h3><span class="lead"></span><span class="price">29<i>ج.م</i></span></div></div></li><li class="item compact" data-k="براد شاي "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>براد شاي</h3><span class="lead"></span><span class="price">59<i>ج.م</i></span></div></div></li><li class="item compact" data-k="اعشاب "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اعشاب</h3><span class="lead"></span><span class="price">33<i>ج.م</i></span></div></div></li><li class="item compact" data-k="ابل سيدر "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ابل سيدر</h3><span class="lead"></span><span class="price">54<i>ج.م</i></span></div></div></li><li class="item compact" data-k="باينبل سيدر "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باينبل سيدر</h3><span class="lead"></span><span class="price">56<i>ج.م</i></span></div></div></li><li class="item compact" data-k="هوت شوكلت "><div class="thumb empty" aria-hidden="true"><span>ه</span></div><div class="ibody"><div class="irow"><h3>هوت شوكلت</h3><span class="lead"></span><span class="price">59<i>ج.م</i></span></div></div></li><li class="item compact" data-k="مشروب البرد "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مشروب البرد</h3><span class="lead"></span><span class="price">39<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s6" data-sec="Main Dishes"><div class="sec-in"><div class="sec-head"><div><span class="num">06</span><h2>Main Dishes</h2></div><span class="cnt">8 أصناف</span></div><ul class="items"><li class="item" data-k="ستيك فيليه ستيك لحم يقدم مع اختيارك من صوصات الليمون وأعشاب · مشروم وسبانخ · جبن ريكفورد · بيبر"><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>ستيك فيليه</h3><span class="lead"></span><span class="price">330<i>ج.م</i></span></div><p class=idesc>ستيك لحم يقدم مع اختيارك من صوصات الليمون وأعشاب · مشروم وسبانخ · جبن ريكفورد · بيبر</p></div></li><li class="item" data-k="بلاك اند وايت صدور الدجاج مع قطع من اللحم البلدي"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بلاك اند وايت</h3><span class="lead"></span><span class="price">290<i>ج.م</i></span></div><p class=idesc>صدور الدجاج مع قطع من اللحم البلدي</p></div></li><li class="item" data-k="تشيكن ميلانو فراخ كريسبي مغطاه بلحم البلونيز والجبن"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن ميلانو</h3><span class="lead"></span><span class="price">280<i>ج.م</i></span></div><p class=idesc>فراخ كريسبي مغطاه بلحم البلونيز والجبن</p></div></li><li class="item" data-k="سويت اند ساور قطع دجاج مع صوص السويت اند ساور"><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سويت اند ساور</h3><span class="lead"></span><span class="price">210<i>ج.م</i></span></div><p class=idesc>قطع دجاج مع صوص السويت اند ساور</p></div></li><li class="item" data-k="تشيكن جريل يقدم مع اختيارك من صوصات الليمون وأعشاب · مشروم وسبانخ جبن ريكفورد · بيبر"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن جريل</h3><span class="lead"></span><span class="price">220<i>ج.م</i></span></div><p class=idesc>يقدم مع اختيارك من صوصات الليمون وأعشاب · مشروم وسبانخ جبن ريكفورد · بيبر</p></div></li><li class="item" data-k="بيف استرجانوف شرائح اللحم تقدم مع صوص المشروم والفلفل الالوان"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيف استرجانوف</h3><span class="lead"></span><span class="price">240<i>ج.م</i></span></div><p class=idesc>شرائح اللحم تقدم مع صوص المشروم والفلفل الالوان</p></div></li><li class="item" data-k="ايطالية جريلي صدور الدجاج مع طبقات من المشروم وشرائح الشيدر و شرائح التركي المدخن"><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ايطالية جريلي</h3><span class="lead"></span><span class="price">260<i>ج.م</i></span></div><p class=idesc>صدور الدجاج مع طبقات من المشروم وشرائح الشيدر و شرائح التركي المدخن</p></div></li><li class="item" data-k="تشيكن هاواي فراخ جريل بصوص الكاري مع الخضار وقطع الاناناس"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن هاواي</h3><span class="lead"></span><span class="price">210<i>ج.م</i></span></div><p class=idesc>فراخ جريل بصوص الكاري مع الخضار وقطع الاناناس</p></div></li></ul></div></section><section class="sec" id="s7" data-sec="Desserts"><div class="sec-in"><div class="sec-head"><div><span class="num">07</span><h2>Desserts</h2></div><span class="cnt">27 أصناف</span></div><ul class="items"><li class="item" data-k="وافل نوتيلا "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل نوتيلا</h3><span class="lead"></span><span class="price">149<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل شوكليت "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل شوكليت</h3><span class="lead"></span><span class="price">74<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل توفى "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل توفى</h3><span class="lead"></span><span class="price">84<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل ميكس فروت "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل ميكس فروت</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل سنيكرز "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل سنيكرز</h3><span class="lead"></span><span class="price">138<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل كيت كات "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل كيت كات</h3><span class="lead"></span><span class="price">138<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل كابري "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل كابري</h3><span class="lead"></span><span class="price">138<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل كيندر "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل كيندر</h3><span class="lead"></span><span class="price">138<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل لوتس "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل لوتس</h3><span class="lead"></span><span class="price">176<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل فسدق "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل فسدق</h3><span class="lead"></span><span class="price">176<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل هاف اند هاف "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل هاف اند هاف</h3><span class="lead"></span><span class="price">176<i>ج.م</i></span></div></div></li><li class="item" data-k="وافل اوربانو "><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وافل اوربانو</h3><span class="lead"></span><span class="price">168<i>ج.م</i></span></div></div></li><li class="item" data-k="تشيز كيك كلاسيك "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز كيك كلاسيك</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li><li class="item" data-k="تشيز شوكليت "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز شوكليت</h3><span class="lead"></span><span class="price">18<i>ج.م</i></span></div></div></li><li class="item" data-k="تشيز بلوبيري "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز بلوبيري</h3><span class="lead"></span><span class="price">39<i>ج.م</i></span></div></div></li><li class="item" data-k="تشيز نوتيلا "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز نوتيلا</h3><span class="lead"></span><span class="price">39<i>ج.م</i></span></div></div></li><li class="item" data-k="تشيز فراولة "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز فراولة</h3><span class="lead"></span><span class="price">19<i>ج.م</i></span></div></div></li><li class="item" data-k="سينابون "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سينابون</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div></div></li><li class="item" data-k="تيراميسو "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تيراميسو</h3><span class="lead"></span><span class="price">88<i>ج.م</i></span></div></div></li><li class="item" data-k="ديسباسيتو "><div class="thumb empty" aria-hidden="true"><span>د</span></div><div class="ibody"><div class="irow"><h3>ديسباسيتو</h3><span class="lead"></span><span class="price">96<i>ج.م</i></span></div></div></li><li class="item" data-k="مولتن كيك "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مولتن كيك</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li><li class="item" data-k="ميني مولتن كيك "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميني مولتن كيك</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li><li class="item" data-k="ام على "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>ام على</h3><span class="lead"></span><span class="price">98<i>ج.م</i></span></div></div></li><li class="item" data-k="فوتتشيني كريب "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فوتتشيني كريب</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item" data-k="كريب رول "><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كريب رول</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item" data-k="اكلير "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اكلير</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li><li class="item" data-k="شوكليت كيك اوربانو "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوكليت كيك اوربانو</h3><span class="lead"></span><span class="price from">السعر على واتساب</span></div></div></li></ul></div></section><section class="sec alt" id="s8" data-sec="Burger"><div class="sec-in"><div class="sec-head"><div><span class="num">08</span><h2>Burger</h2></div><span class="cnt">7 أصناف</span></div><ul class="items"><li class="item" data-k="كلاسيك برجر بيف برجر يقدم مع الخس والطماطم والمايونيز"><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كلاسيك برجر</h3><span class="lead"></span><span class="price">149<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع الخس والطماطم والمايونيز</p></div></li><li class="item" data-k="مشروم برجر بيف برجر يقدم مع صوص المشروم والجبن الشيدر ومايونيز وخس"><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مشروم برجر</h3><span class="lead"></span><span class="price">194<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع صوص المشروم والجبن الشيدر ومايونيز وخس</p></div></li><li class="item" data-k="تشيز برجر بيف برجر يقدم مع الجبن والمايونيز والطماطم والخس"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيز برجر</h3><span class="lead"></span><span class="price">210<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع الجبن والمايونيز والطماطم والخس</p></div></li><li class="item" data-k="امريكان برجر بيف برجر يقدم مع السلامي و الشيدر والمايونيز والطماطم والخس"><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>امريكان برجر</h3><span class="lead"></span><span class="price">210<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع السلامي و الشيدر والمايونيز والطماطم والخس</p></div></li><li class="item" data-k="موتزاريلا برجر بيف برجر يقدم مع السلامي والجبن الشيدر والمايونيز والطماطم والخس"><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>موتزاريلا برجر</h3><span class="lead"></span><span class="price">210<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع السلامي والجبن الشيدر والمايونيز والطماطم والخس</p></div></li><li class="item" data-k="باربيكيو برجر بيف برجر يقدم مع باربيكيو صوص والشيدر والمايونيز والطماطم والخس"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باربيكيو برجر</h3><span class="lead"></span><span class="price">198<i>ج.م</i></span></div><p class=idesc>بيف برجر يقدم مع باربيكيو صوص والشيدر والمايونيز والطماطم والخس</p></div></li><li class="item" data-k="اوربانو برجر بيف برجر بطريقة و خلطة اوربانو الخاصة"><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اوربانو برجر</h3><span class="lead"></span><span class="price">249<i>ج.م</i></span></div><p class=idesc>بيف برجر بطريقة و خلطة اوربانو الخاصة</p></div></li></ul></div></section><section class="sec" id="s9" data-sec="Sandwiches"><div class="sec-in"><div class="sec-head"><div><span class="num">09</span><h2>Sandwiches</h2></div><span class="cnt">8 أصناف</span></div><ul class="items"><li class="item" data-k="فراخ كرسبي الدجاج المقرمش مع التركي المدخن والخس والمايونيز والخبز"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فراخ كرسبي</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div><p class=idesc>الدجاج المقرمش مع التركي المدخن والخس والمايونيز والخبز</p></div></li><li class="item" data-k="توستر دجاج مشوي يقدم مع الفلفل الالوان وصوص المشروم والجبن الموتزاريلا وخبز التورتيا"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>توستر</h3><span class="lead"></span><span class="price">168<i>ج.م</i></span></div><p class=idesc>دجاج مشوي يقدم مع الفلفل الالوان وصوص المشروم والجبن الموتزاريلا وخبز التورتيا</p></div></li><li class="item" data-k="هوت دوج مكسيكي الهوت دوج علي الطريقة المكسيكسة والفلفل اللوان والشيلى صوص والخبز"><div class="thumb empty" aria-hidden="true"><span>ه</span></div><div class="ibody"><div class="irow"><h3>هوت دوج مكسيكي</h3><span class="lead"></span><span class="price">136<i>ج.م</i></span></div><p class=idesc>الهوت دوج علي الطريقة المكسيكسة والفلفل اللوان والشيلى صوص والخبز</p></div></li><li class="item" data-k="سجق بلدى مشوي "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سجق بلدى مشوي</h3><span class="lead"></span><span class="price">164<i>ج.م</i></span></div></div></li><li class="item" data-k="فيلاديفيا ستيك لحم فيلية شرائح مع فلفل الوان وبصل مكرمل و موزاريللا"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فيلاديفيا ستيك</h3><span class="lead"></span><span class="price">186<i>ج.م</i></span></div><p class=idesc>لحم فيلية شرائح مع فلفل الوان وبصل مكرمل و موزاريللا</p></div></li><li class="item" data-k="شريمبو سوبيا وجمبري فرايد + صوص تارتار"><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شريمبو</h3><span class="lead"></span><span class="price">190<i>ج.م</i></span></div><p class=idesc>سوبيا وجمبري فرايد + صوص تارتار</p></div></li><li class="item" data-k="تشيكن رانش قطع الفراخ الجريل بصوص الرانش مع قطع سموك بيف"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن رانش</h3><span class="lead"></span><span class="price">168<i>ج.م</i></span></div><p class=idesc>قطع الفراخ الجريل بصوص الرانش مع قطع سموك بيف</p></div></li><li class="item" data-k="تشيكن بانيه "><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن بانيه</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s10" data-sec="Appetizers"><div class="sec-in"><div class="sec-head"><div><span class="num">10</span><h2>Appetizers</h2></div><span class="cnt">7 أصناف</span></div><ul class="items"><li class="item" data-k="تشيكن استربس اصابع الدجاج المقرمشة تقدم مع شيلي صوص الحار"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن استربس</h3><span class="lead"></span><span class="price">109<i>ج.م</i></span></div><p class=idesc>اصابع الدجاج المقرمشة تقدم مع شيلي صوص الحار</p></div></li><li class="item" data-k="اصابع موتزاريلا تقدم مع صوص المارينارا"><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اصابع موتزاريلا</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div><p class=idesc>تقدم مع صوص المارينارا</p></div></li><li class="item" data-k="تشيكن كاساديا قطع الدجاج المشوي مع الخضروات والجبن الموزاريلا في خبز التورتيا"><div class="thumb empty" aria-hidden="true"><span>ت</span></div><div class="ibody"><div class="irow"><h3>تشيكن كاساديا</h3><span class="lead"></span><span class="price">115<i>ج.م</i></span></div><p class=idesc>قطع الدجاج المشوي مع الخضروات والجبن الموزاريلا في خبز التورتيا</p></div></li><li class="item" data-k="بطاطس مقلية "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بطاطس مقلية</h3><span class="lead"></span><span class="price">39<i>ج.م</i></span></div></div></li><li class="item" data-k="فرايز تشيز "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فرايز تشيز</h3><span class="lead"></span><span class="price">85<i>ج.م</i></span></div></div></li><li class="item" data-k="جمبري فرايد قطع الجمبري مع صوص التارتار"><div class="thumb empty" aria-hidden="true"><span>ج</span></div><div class="ibody"><div class="irow"><h3>جمبري فرايد</h3><span class="lead"></span><span class="price">110<i>ج.م</i></span></div><p class=idesc>قطع الجمبري مع صوص التارتار</p></div></li><li class="item" data-k="سبرينج رول "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سبرينج رول</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec" id="s11" data-sec="Salad"><div class="sec-in"><div class="sec-head"><div><span class="num">11</span><h2>Salad</h2></div><span class="cnt">4 أصناف</span></div><ul class="items"><li class="item" data-k="سلطة سيزار تقدم مع شرائح التوست المحمص وخس الكابوتشا ودريسنج السيزار مع جبن البارميزان"><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سلطة سيزار</h3><span class="lead"></span><span class="price">149<i>ج.م</i></span></div><p class=idesc>تقدم مع شرائح التوست المحمص وخس الكابوتشا ودريسنج السيزار مع جبن البارميزان</p></div></li><li class="item" data-k="سلطة تونه تقدم مع الخس والجرجير والبصل والطماطم والفلفل وحبات الفاصوليا وشرائح الزيتون مع دريسنج الفينيجريت"><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سلطة تونه</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div><p class=idesc>تقدم مع الخس والجرجير والبصل والطماطم والفلفل وحبات الفاصوليا وشرائح الزيتون مع دريسنج الفينيجريت</p></div></li><li class="item" data-k="سلطة يونانية "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سلطة يونانية</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li><li class="item" data-k="سلطة الروكا جرجير مع قطع التفاح وطماطم الشيري"><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سلطة الروكا</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div><p class=idesc>جرجير مع قطع التفاح وطماطم الشيري</p></div></li></ul></div></section><section class="sec alt" id="s12" data-sec="Breakfast"><div class="sec-in"><div class="sec-head"><div><span class="num">12</span><h2>Breakfast</h2></div><span class="cnt">9 أصناف</span></div><ul class="items"><li class="item" data-k="فطار شرقي خبز · فول · بيض · طعمية · جبن · عسل ابيض · شاي"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فطار شرقي</h3><span class="lead"></span><span class="price">135<i>ج.م</i></span></div><p class=idesc>خبز · فول · بيض · طعمية · جبن · عسل ابيض · شاي</p></div></li><li class="item" data-k="فطار فلاحي فطير مشلتت · مش فلاحي · عسل · طحينة · بيض بالزبدة"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فطار فلاحي</h3><span class="lead"></span><span class="price">119<i>ج.م</i></span></div><p class=idesc>فطير مشلتت · مش فلاحي · عسل · طحينة · بيض بالزبدة</p></div></li><li class="item" data-k="فطار امريكي توست · هوت دوج · بيض · بطاطس مقلية · شيدر"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فطار امريكي</h3><span class="lead"></span><span class="price">135<i>ج.م</i></span></div><p class=idesc>توست · هوت دوج · بيض · بطاطس مقلية · شيدر</p></div></li><li class="item" data-k="كلوب ساندوتش قطع دجاج · شرائح لانشون بيض مقلي · توست · بطاطس · جبن · خضار"><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كلوب ساندوتش</h3><span class="lead"></span><span class="price">129<i>ج.م</i></span></div><p class=idesc>قطع دجاج · شرائح لانشون بيض مقلي · توست · بطاطس · جبن · خضار</p></div></li><li class="item" data-k="ميلتد تشيز توست · شيدر · رومي · لانشون موتزريلا · بطاطس مقلية"><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلتد تشيز</h3><span class="lead"></span><span class="price">129<i>ج.م</i></span></div><p class=idesc>توست · شيدر · رومي · لانشون موتزريلا · بطاطس مقلية</p></div></li><li class="item" data-k="اسبانيش اومليت "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اسبانيش اومليت</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item" data-k="فطار اوربانو توست جبن شيدر · شرائح لانشون · صوص طماطم · سلطة تونة · هوتدوج · دريسنج"><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فطار اوربانو</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div><p class=idesc>توست جبن شيدر · شرائح لانشون · صوص طماطم · سلطة تونة · هوتدوج · دريسنج</p></div></li><li class="item" data-k="كساديا بيض بيض يقدم مع مزيج من الجبن وعيش التورتيا"><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كساديا بيض</h3><span class="lead"></span><span class="price">109<i>ج.م</i></span></div><p class=idesc>بيض يقدم مع مزيج من الجبن وعيش التورتيا</p></div></li><li class="item" data-k="كرواسو كلاسيك ميكس تشيز · بيف بيكون · تركي مدخن"><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كرواسو كلاسيك</h3><span class="lead"></span><span class="price">64<i>ج.م</i></span></div><p class=idesc>ميكس تشيز · بيف بيكون · تركي مدخن</p></div></li></ul></div></section><section class="sec" id="s13" data-sec="شوربة"><div class="sec-in"><div class="sec-head"><div><span class="num">13</span><h2>شوربة</h2></div><span class="cnt">6 أصناف</span></div><ul class="items"><li class="item" data-k="شوربة تشكين كورن قطع الدجاج مع حبات الذرة"><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة تشكين كورن</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div><p class=idesc>قطع الدجاج مع حبات الذرة</p></div></li><li class="item" data-k="شوربة عدس "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة عدس</h3><span class="lead"></span><span class="price">59<i>ج.م</i></span></div></div></li><li class="item" data-k="شوربة كريمة مع قطع الدجاج والمشروم"><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة كريمة</h3><span class="lead"></span><span class="price">98<i>ج.م</i></span></div><p class=idesc>مع قطع الدجاج والمشروم</p></div></li><li class="item" data-k="شوربة سي فود "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة سي فود</h3><span class="lead"></span><span class="price">115<i>ج.م</i></span></div></div></li><li class="item" data-k="شوربة بيف كانترى "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة بيف كانترى</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li><li class="item" data-k="شوربة بصل "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شوربة بصل</h3><span class="lead"></span><span class="price">69<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s14" data-sec="وجبات الأطفال"><div class="sec-in"><div class="sec-head"><div><span class="num">14</span><h2>وجبات الأطفال</h2></div><span class="cnt">4 أصناف</span></div><ul class="items"><li class="item" data-k="وجبة ديزني شرائح الدجاج الكريسي تقدم مع البطاطس المقلية وصوص الباربيكيو و عصير فريش"><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وجبة ديزني</h3><span class="lead"></span><span class="price">149<i>ج.م</i></span></div><p class=idesc>شرائح الدجاج الكريسي تقدم مع البطاطس المقلية وصوص الباربيكيو و عصير فريش</p></div></li><li class="item" data-k="وجبة سمبا بيتزا مارجريتا حجم وسط تقدم مع أصابع البطاطس المقلية والعصير الفريش"><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وجبة سمبا</h3><span class="lead"></span><span class="price">110<i>ج.م</i></span></div><p class=idesc>بيتزا مارجريتا حجم وسط تقدم مع أصابع البطاطس المقلية والعصير الفريش</p></div></li><li class="item" data-k="وجبة سنو وايت باستا ريد مع بانية وبطاطس وعصير"><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وجبة سنو وايت</h3><span class="lead"></span><span class="price">119<i>ج.م</i></span></div><p class=idesc>باستا ريد مع بانية وبطاطس وعصير</p></div></li><li class="item" data-k="وجبة ميكي ساندوتش برجر مع بطاطس و عصير"><div class="thumb empty" aria-hidden="true"><span>و</span></div><div class="ibody"><div class="irow"><h3>وجبة ميكي</h3><span class="lead"></span><span class="price">119<i>ج.م</i></span></div><p class=idesc>ساندوتش برجر مع بطاطس و عصير</p></div></li></ul></div></section><section class="sec" id="s15" data-sec="Pasta"><div class="sec-in"><div class="sec-head"><div><span class="num">15</span><h2>Pasta</h2></div><span class="cnt">9 أصناف</span></div><ul class="items"><li class="item" data-k="باستا اسكامبى مكرونة بنا تقدم مع الصوص الابيض والجمبري مع قطع الدجاج الكريسبى"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا اسكامبى</h3><span class="lead"></span><span class="price">199<i>ج.م</i></span></div><p class=idesc>مكرونة بنا تقدم مع الصوص الابيض والجمبري مع قطع الدجاج الكريسبى</p></div></li><li class="item" data-k="باستا كاربونارا مكرونة تقدم مع الصوص الابيض و شرائح التركي المدخن"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا كاربونارا</h3><span class="lead"></span><span class="price">180<i>ج.م</i></span></div><p class=idesc>مكرونة تقدم مع الصوص الابيض و شرائح التركي المدخن</p></div></li><li class="item" data-k="باستا نجرسكو لارج مكرونة تقدم مع الصوص الابيض وشرائح الدجاج والمشروم"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا نجرسكو لارج</h3><span class="lead"></span><span class="price">219<i>ج.م</i></span></div><p class=idesc>مكرونة تقدم مع الصوص الابيض وشرائح الدجاج والمشروم</p></div></li><li class="item" data-k="باستا نجرسكو ميدييم "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا نجرسكو ميدييم</h3><span class="lead"></span><span class="price">139<i>ج.م</i></span></div></div></li><li class="item" data-k="باستا سى فود مكرونة تقدم مع الصوص الأبيض وقطع الجمبري والكاليماري"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا سى فود</h3><span class="lead"></span><span class="price">249<i>ج.م</i></span></div><p class=idesc>مكرونة تقدم مع الصوص الأبيض وقطع الجمبري والكاليماري</p></div></li><li class="item" data-k="باستا بيف بيبر مكرونه تقدم مع الصوص البنى الحار مع شرائح اللحم البلدي والفلفل الألوان"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا بيف بيبر</h3><span class="lead"></span><span class="price">229<i>ج.م</i></span></div><p class=idesc>مكرونه تقدم مع الصوص البنى الحار مع شرائح اللحم البلدي والفلفل الألوان</p></div></li><li class="item" data-k="باستا بولونيز مكرونة بالصوص الاحمر وتقدم مع اللحم المفروم"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا بولونيز</h3><span class="lead"></span><span class="price">160<i>ج.م</i></span></div><p class=idesc>مكرونة بالصوص الاحمر وتقدم مع اللحم المفروم</p></div></li><li class="item" data-k="باستا الفريدو مكرونة بالصوص الابيض وقطع الفراخ"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا الفريدو</h3><span class="lead"></span><span class="price">170<i>ج.م</i></span></div><p class=idesc>مكرونة بالصوص الابيض وقطع الفراخ</p></div></li><li class="item" data-k="باستا بلو تشيز مكرونة بصوص البلو تشيز الشهي مع قطع الفراخ"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باستا بلو تشيز</h3><span class="lead"></span><span class="price">190<i>ج.م</i></span></div><p class=idesc>مكرونة بصوص البلو تشيز الشهي مع قطع الفراخ</p></div></li></ul></div></section><section class="sec alt" id="s16" data-sec="Pizza"><div class="sec-in"><div class="sec-head"><div><span class="num">16</span><h2>Pizza</h2></div><span class="cnt">11 أصناف</span></div><ul class="items"><li class="item" data-k="بيتزا رول اوريانو لفائف محشية بالسلامي وسموك بيف و تركي مدخن واللحم المفروم مع فرايز"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا رول اوريانو</h3><span class="lead"></span><span class="price">194<i>ج.م</i></span></div><p class=idesc>لفائف محشية بالسلامي وسموك بيف و تركي مدخن واللحم المفروم مع فرايز</p></div></li><li class="item" data-k="بيتزا سي فود قطع الكاليماري و الجمبري و السمك مع شرائح الفلفل و الزيتون"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا سي فود</h3><span class="lead"></span><span class="price">268<i>ج.م</i></span></div><p class=idesc>قطع الكاليماري و الجمبري و السمك مع شرائح الفلفل و الزيتون</p></div></li><li class="item" data-k="بيتزا تونة قطع التونة مع شرائح الفلفل و الزيتون"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا تونة</h3><span class="lead"></span><span class="price">219<i>ج.م</i></span></div><p class=idesc>قطع التونة مع شرائح الفلفل و الزيتون</p></div></li><li class="item" data-k="بيتزا هوت دوج قطع الهوت دوج مع الشرائح الفلفل و الزيتون"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا هوت دوج</h3><span class="lead"></span><span class="price">159<i>ج.م</i></span></div><p class=idesc>قطع الهوت دوج مع الشرائح الفلفل و الزيتون</p></div></li><li class="item" data-k="بيتزا تشكين (باربيكيو / رانش) شرائح الدجاج مع صوص الباربيكيو/ رانش"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا تشكين (باربيكيو / رانش)</h3><span class="lead"></span><span class="price">189<i>ج.م</i></span></div><p class=idesc>شرائح الدجاج مع صوص الباربيكيو/ رانش</p></div></li><li class="item" data-k="بيتزا بيبروني شرائح البيبروني مع الفلفل و الزيتون"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا بيبروني</h3><span class="lead"></span><span class="price">170<i>ج.م</i></span></div><p class=idesc>شرائح البيبروني مع الفلفل و الزيتون</p></div></li><li class="item" data-k="بيتزا ميكس جبن الجبن الشيدر والرومي و الموتزاريلا و الريكفورد"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا ميكس جبن</h3><span class="lead"></span><span class="price">180<i>ج.م</i></span></div><p class=idesc>الجبن الشيدر والرومي و الموتزاريلا و الريكفورد</p></div></li><li class="item" data-k="بيتزا فونجي شرائح المشروم الفريش مع الفلفل و الزيتون"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا فونجي</h3><span class="lead"></span><span class="price">144<i>ج.م</i></span></div><p class=idesc>شرائح المشروم الفريش مع الفلفل و الزيتون</p></div></li><li class="item" data-k="بيتزا تشيز برجر تقدم بقطع البرجر و صوص الشيدر"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا تشيز برجر</h3><span class="lead"></span><span class="price">200<i>ج.م</i></span></div><p class=idesc>تقدم بقطع البرجر و صوص الشيدر</p></div></li><li class="item" data-k="بيتزا فور سيزون اربع اجزاء من السلامي · الفراخ · السجق · هوت دوج"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا فور سيزون</h3><span class="lead"></span><span class="price">200<i>ج.م</i></span></div><p class=idesc>اربع اجزاء من السلامي · الفراخ · السجق · هوت دوج</p></div></li><li class="item" data-k="بيتزا مارجريتا "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بيتزا مارجريتا</h3><span class="lead"></span><span class="price">110<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec" id="s17" data-sec="Soft drinks"><div class="sec-in"><div class="sec-head"><div><span class="num">17</span><h2>Soft drinks</h2></div><span class="cnt">8 أصناف</span></div><ul class="items dense"><li class="item compact" data-k="شيري كولا "><div class="thumb empty" aria-hidden="true"><span>ش</span></div><div class="ibody"><div class="irow"><h3>شيري كولا</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item compact" data-k="سوفت درينك "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سوفت درينك</h3><span class="lead"></span><span class="price">40<i>ج.م</i></span></div></div></li><li class="item compact" data-k="موهيتو "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>موهيتو</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div></div></li><li class="item compact" data-k="أيس بيري مانجو "><div class="thumb empty" aria-hidden="true"><span>أ</span></div><div class="ibody"><div class="irow"><h3>أيس بيري مانجو</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item compact" data-k="باشون ليمون "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>باشون ليمون</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item compact" data-k="أيس كوكوت ستروبيري "><div class="thumb empty" aria-hidden="true"><span>أ</span></div><div class="ibody"><div class="irow"><h3>أيس كوكوت ستروبيري</h3><span class="lead"></span><span class="price">79<i>ج.م</i></span></div></div></li><li class="item compact" data-k="ريدبول / ريدبول فليفر "><div class="thumb empty" aria-hidden="true"><span>ر</span></div><div class="ibody"><div class="irow"><h3>ريدبول / ريدبول فليفر</h3><span class="lead"></span><span class="price">110<i>ج.م</i></span></div></div></li><li class="item compact" data-k="مياه صغيرة "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مياه صغيرة</h3><span class="lead"></span><span class="price">15<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s18" data-sec="Cocktails"><div class="sec-in"><div class="sec-head"><div><span class="num">18</span><h2>Cocktails</h2></div><span class="cnt">9 أصناف</span></div><ul class="items"><li class="item" data-k="عصائر فريش "><div class="thumb empty" aria-hidden="true"><span>ع</span></div><div class="ibody"><div class="irow"><h3>عصائر فريش</h3><span class="lead"></span><span class="price">64<i>ج.م</i></span></div></div></li><li class="item" data-k="ليمون نعناع "><div class="thumb empty" aria-hidden="true"><span>ل</span></div><div class="ibody"><div class="irow"><h3>ليمون نعناع</h3><span class="lead"></span><span class="price">54<i>ج.م</i></span></div></div></li><li class="item" data-k="كيوي "><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كيوي</h3><span class="lead"></span><span class="price">85<i>ج.م</i></span></div></div></li><li class="item" data-k="افوكادو "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>افوكادو</h3><span class="lead"></span><span class="price">144<i>ج.م</i></span></div></div></li><li class="item" data-k="مانجو مادنس خوخ · ايس كريم"><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مانجو مادنس</h3><span class="lead"></span><span class="price">72<i>ج.م</i></span></div><p class=idesc>خوخ · ايس كريم</p></div></li><li class="item" data-k="ميلانو خوخ · مانجو · ايس كريم"><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلانو</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div><p class=idesc>خوخ · مانجو · ايس كريم</p></div></li><li class="item" data-k="بينكي فراولة · رمان · ايس كريم"><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بينكي</h3><span class="lead"></span><span class="price">98<i>ج.م</i></span></div><p class=idesc>فراولة · رمان · ايس كريم</p></div></li><li class="item" data-k="أنكرمان فراولة · مانجو · ايس كريم"><div class="thumb empty" aria-hidden="true"><span>أ</span></div><div class="ibody"><div class="irow"><h3>أنكرمان</h3><span class="lead"></span><span class="price">68<i>ج.م</i></span></div><p class=idesc>فراولة · مانجو · ايس كريم</p></div></li><li class="item" data-k="فلوريدا "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فلوريدا</h3><span class="lead"></span><span class="price">78<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec" id="s19" data-sec="Ice cream"><div class="sec-in"><div class="sec-head"><div><span class="num">19</span><h2>Ice cream</h2></div><span class="cnt">5 أصناف</span></div><ul class="items"><li class="item" data-k="اوريو مادنيس "><div class="thumb empty" aria-hidden="true"><span>ا</span></div><div class="ibody"><div class="irow"><h3>اوريو مادنيس</h3><span class="lead"></span><span class="price">115<i>ج.م</i></span></div></div></li><li class="item" data-k="فروت سلاط "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فروت سلاط</h3><span class="lead"></span><span class="price">98<i>ج.م</i></span></div></div></li><li class="item" data-k="فروت سلاط أيس "><div class="thumb empty" aria-hidden="true"><span>ف</span></div><div class="ibody"><div class="irow"><h3>فروت سلاط أيس</h3><span class="lead"></span><span class="price">124<i>ج.م</i></span></div></div></li><li class="item" data-k="بوله أيس كريم "><div class="thumb empty" aria-hidden="true"><span>ب</span></div><div class="ibody"><div class="irow"><h3>بوله أيس كريم</h3><span class="lead"></span><span class="price">39<i>ج.م</i></span></div></div></li><li class="item" data-k="أيس فروت مادنيس "><div class="thumb empty" aria-hidden="true"><span>أ</span></div><div class="ibody"><div class="irow"><h3>أيس فروت مادنيس</h3><span class="lead"></span><span class="price">115<i>ج.م</i></span></div></div></li></ul></div></section><section class="sec alt" id="s20" data-sec="Milkshake"><div class="sec-in"><div class="sec-head"><div><span class="num">20</span><h2>Milkshake</h2></div><span class="cnt">11 أصناف</span></div><ul class="items"><li class="item" data-k="ميلك فانيليا "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك فانيليا</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك شوكلت "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك شوكلت</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك فراوله "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك فراوله</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك مانجو "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك مانجو</h3><span class="lead"></span><span class="price">94<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك اوريو "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك اوريو</h3><span class="lead"></span><span class="price">105<i>ج.م</i></span></div></div></li><li class="item" data-k="كيت كات "><div class="thumb empty" aria-hidden="true"><span>ك</span></div><div class="ibody"><div class="irow"><h3>كيت كات</h3><span class="lead"></span><span class="price">129<i>ج.م</i></span></div></div></li><li class="item" data-k="سنيكرز "><div class="thumb empty" aria-hidden="true"><span>س</span></div><div class="ibody"><div class="irow"><h3>سنيكرز</h3><span class="lead"></span><span class="price">129<i>ج.م</i></span></div></div></li><li class="item" data-k="مالتيزر "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>مالتيزر</h3><span class="lead"></span><span class="price">129<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك فسدق "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك فسدق</h3><span class="lead"></span><span class="price">188<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك تشيزكيك "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك تشيزكيك</h3><span class="lead"></span><span class="price">149<i>ج.م</i></span></div></div></li><li class="item" data-k="ميلك لوتس "><div class="thumb empty" aria-hidden="true"><span>م</span></div><div class="ibody"><div class="irow"><h3>ميلك لوتس</h3><span class="lead"></span><span class="price">188<i>ج.م</i></span></div></div></li></ul></div></section>
-<div class="empty" id="emptyState">مفيش صنف بالاسم ده. جرّب كلمة تانية.</div>
-</main>
-
-<footer class="foot" id="order">
-  <div class="foot-in">
-    <h2>اطلب من الفرع</h2>
-    <p class="sub">الطلب والاستفسار على رقم الفرع مباشرة.</p>
-    <div class="branches"><a class="branch" href="https://wa.me/201225457722" target="_blank" rel="noopener"><span class="b-name">فرع أوربانو — الإسماعيلية</span><span class="b-addr">الشيخ زايد</span><span class="b-cta">اطلب على واتساب <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Z"/></svg></span></a></div>
-    <p class="note">الأسعار وأسماء الأصناف منقولة من منيو المطعم المنشور، وقابلة للتغيير من المطعم. الصفحة نموذج تصميم من إعداد Instinct — الصور غير متاحة حاليًا، وكل صنف يظهر ببلوك الحرف الأول.</p>
-  </div>
-</footer>
-
-<div class="orderbar">
-  <span class="lbl">اطلب على واتساب</span>
-  <a href="https://wa.me/201225457722" target="_blank" rel="noopener">أوربانو — الإسماعيلية</a>
 </div>
+
+<!-- Cart sheet -->
+<div id="cartDrawer" class="overlay hidden" onclick="closeModalOnBackdrop(event,'cartDrawer')">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="sheet-head">
+      <div>
+        <h3 id="cartTitle">مراجعة الطلب</h3>
+        <p id="cartOrderTypeSubtitle"></p>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="link-danger" onclick="clearCart()">مسح الكل</button>
+        <button class="round" onclick="closeCartDrawer()" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll pad">
+      <div id="cartItemsList"></div>
+
+      <div class="panel">
+        <h4>بيانات الطلب</h4>
+        <div class="field">
+          <label for="customerNameInput">الاسم (اختياري)</label>
+          <input id="customerNameInput" type="text" placeholder="اكتب اسمك">
+        </div>
+        <div id="deliveryAddressBox" class="field hidden">
+          <label for="deliveryAddressInput">العنوان ورقم الموبايل</label>
+          <input id="deliveryAddressInput" type="text" placeholder="العنوان بالتفصيل ورقم للتواصل">
+        </div>
+        <div class="field">
+          <label for="generalOrderNote">ملاحظات على الطلب (اختياري)</label>
+          <input id="generalOrderNote" type="text" placeholder="مثال: استعجال الطلب">
+        </div>
+      </div>
+
+      <div class="sum">
+        <div><span>المجموع</span><span><span id="summarySubtotal">0</span> ج.م</span></div>
+        <div><span>الخدمة والضريبة</span><span>مشمولة</span></div>
+        <div class="grand"><span>الإجمالي</span><span><span id="summaryGrandTotal">0</span> ج.م</span></div>
+      </div>
+    </div>
+
+    <div class="sheet-foot stack">
+      <button class="btn btn-wa btn-block" onclick="submitOrderToWhatsApp(false)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+        <span>إرسال الطلب على واتساب</span>
+      </button>
+      <button class="btn btn-line btn-block" onclick="submitOrderToWhatsApp(true)">معاينة الرسالة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Message preview -->
+<div id="previewModal" class="overlay hidden" onclick="closeModalOnBackdrop(event,'previewModal')">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="sheet-head">
+      <h3 id="previewTitle">معاينة الرسالة</h3>
+      <button class="round" onclick="closePreview()" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-scroll pad">
+      <div class="preview" id="whatsappMessagePreviewText"></div>
+    </div>
+    <div class="sheet-foot">
+      <div class="add-row">
+        <button class="btn btn-line" style="flex:none" onclick="copyPreviewMessage()">نسخ</button>
+        <button class="btn btn-wa" style="justify-content:center" onclick="openRealWhatsApp()">فتح واتساب</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastNotification" class="toast hidden" role="status"><span id="toastText"></span></div>
 
 <script>
-document.body.classList.add('js');
-const topbar=document.getElementById('topbar');
-const hero=document.querySelector('.hero');
-const chips=[...document.querySelectorAll('.chip')];
-const secs=[...document.querySelectorAll('.sec')];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* =========================================================================
+   قالب منيو أوردر — عدّل SITE والمنيو بس، والباقي بيشتغل لوحده.
+   السطور اللي لازم تتغير لكل مطعم:
+     1) SITE: الاسم، الوصف، المواعيد، رقم الواتساب (دولي بدون +)، ملاحظة الأسعار، الفوتر.
+     2) MENU_ITEMS: الأصناف (name / category / price / desc / image / sizes / addons).
+     3) CATEGORIES: الأقسام.
+   رقم واتساب فاضي = زرار الإرسال بيقف ويقول إن الرقم مش متظبط (مافيش أوردر بيروح لمكان غلط).
+   ========================================================================= */
 
-function onScroll(){
-  const past=window.scrollY>hero.offsetHeight-90;
-  topbar.classList.toggle('on',past);
+const SITE = {
+  "brand": "أوربانو كافيه آند ريستورانت",
+  "tagline": "كافيه ومطعم — فطار وحلويات ومشروبات — الإسماعيلية",
+  "hours": "الطلب على واتساب الفرع",
+  "whatsapp": "201225457722",
+  "currency": "ج.م",
+  "tables": [
+    "ترابيزة 1",
+    "ترابيزة 2",
+    "ترابيزة 3",
+    "ترابيزة 4",
+    "ترابيزة VIP"
+  ],
+  "delivery": true,
+  "notice": {
+    "label": "ملاحظة",
+    "title": "الأسعار من منيو المطعم المنشور",
+    "text": "الأصناف والأسعار منقولة من منيو المطعم المنشور على منصات التوصيل، وممكن تتغير من المطعم نفسه. الصور توضيحية مش صور المطعم. الصفحة دي مش تابعة للمطعم؛ أي تعديل يجي من المطعم بنستبدل بيه المحتوى فورًا. (8 صنف في المنيو المنشور من غير سعر، فمش ظاهر هنا لحد ما المطعم يبعت سعره.)"
+  },
+  "footer": {
+    "title": "أوربانو كافيه آند ريستورانت — الإسماعيلية",
+    "line": "الطلب على واتساب 01225457722",
+    "credit": "الأسعار من منيو المطعم المنشور على منصات التوصيل، والصور توضيحية. الصفحة مش تابعة للمطعم."
+  }
+};
+
+const CAFE_WHATSAPP_NUMBER = SITE.whatsapp;   // محتاجه buildWhatsAppMessage
+const CAFE_NAME = SITE.brand;
+
+const CATEGORIES = [{"id": "all", "name": "الكل"}, {"id": "c1", "name": "Coffee"}, {"id": "c2", "name": "الطاسات"}, {"id": "c3", "name": "Chilled drinks"}, {"id": "c4", "name": "Ice Coffee"}, {"id": "c5", "name": "Hot Drinks"}, {"id": "c6", "name": "Main Dishes"}, {"id": "c7", "name": "Desserts"}, {"id": "c8", "name": "Burger"}, {"id": "c9", "name": "Sandwiches"}, {"id": "c10", "name": "Appetizers"}, {"id": "c11", "name": "Salad"}, {"id": "c12", "name": "Breakfast"}, {"id": "c13", "name": "شوربة"}, {"id": "c14", "name": "وجبات الأطفال"}, {"id": "c15", "name": "Pasta"}, {"id": "c16", "name": "Pizza"}, {"id": "c17", "name": "Soft drinks"}, {"id": "c18", "name": "Cocktails"}, {"id": "c19", "name": "Ice cream"}, {"id": "c20", "name": "Milkshake"}];
+
+const img = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop`;
+
+/* مثال بسيط: صنفين. انسخ الشكل ده لكل صنف في منيو المطعم. */
+const MENU_ITEMS = [{"id": 1, "name": "افوكادو اسبرسو", "category": "c1", "popular": false, "badge": "", "price": 62, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 2, "name": "لاتيه", "category": "c1", "popular": false, "badge": "", "price": 64, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 3, "name": "كابتشينو", "category": "c1", "popular": false, "badge": "", "price": 72, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 4, "name": "موكا", "category": "c1", "popular": false, "badge": "", "price": 74, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 5, "name": "نيسكافية", "category": "c1", "popular": false, "badge": "", "price": 59, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 6, "name": "اسبانش لاتيه", "category": "c1", "popular": false, "badge": "", "price": 74, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 7, "name": "امريكانو", "category": "c1", "popular": false, "badge": "", "price": 54, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 8, "name": "طاسة سجق بالبسطرمة", "category": "c2", "popular": false, "badge": "", "price": 185, "desc": "طاسة سجق مع المزيج من الجبن الشيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg/960px-Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 9, "name": "طاسة كرسبي هالبينو", "category": "c2", "popular": false, "badge": "", "price": 188, "desc": "قطع الفراخ الكرسبي و المزيج من الشيدر والهاليبينو", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 10, "name": "طاسة ميكس لحوم", "category": "c2", "popular": false, "badge": "", "price": 192, "desc": "هوت دوج و سجق و سلامي و اللحمة المفرومة مع المزيج من الجبن الشيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 11, "name": "طاسة شريمب", "category": "c2", "popular": false, "badge": "", "price": 219, "desc": "قطع الجمبري مع المزيج من الجبن الشيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 12, "name": "طاسة فرايز تشيز", "category": "c2", "popular": false, "badge": "", "price": 159, "desc": "بطاطس مع المزيج من الجبنة الموتزريلا و الشيدر و الريكفورد و صوص الشيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 13, "name": "سموزي", "category": "c3", "popular": false, "badge": "", "price": 119, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 14, "name": "سموزي بلو بيري", "category": "c3", "popular": false, "badge": "", "price": 119, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 15, "name": "مانجو دراجون فروت", "category": "c3", "popular": false, "badge": "", "price": 74, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 16, "name": "ايس لاتيه", "category": "c4", "popular": false, "badge": "", "price": 74, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 17, "name": "ايس موكا", "category": "c4", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 18, "name": "ايس اسبانش لاتيه", "category": "c4", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 19, "name": "ايس كراميل ميكاتو", "category": "c4", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 20, "name": "ايس اميركان كوفي", "category": "c4", "popular": false, "badge": "", "price": 68, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 21, "name": "ايس وايت موكا", "category": "c4", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 22, "name": "ايس كوكوت كوفي", "category": "c4", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 23, "name": "اسبريسو اورانج", "category": "c4", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 24, "name": "فرابتشينو كلاسيك", "category": "c4", "popular": false, "badge": "", "price": 86, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 25, "name": "كراميل", "category": "c4", "popular": false, "badge": "", "price": 16, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 26, "name": "شوكلت", "category": "c4", "popular": false, "badge": "", "price": 16, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 27, "name": "موكا اوريو", "category": "c4", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg/960px-2025.03.27_Royal_Albert_Lavender_Rose_1961_Coffee_Cup_Soucer_Bone_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 28, "name": "شاي", "category": "c5", "popular": false, "badge": "", "price": 29, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/A_cup_of_black_tea.jpg/960px-A_cup_of_black_tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 29, "name": "براد شاي", "category": "c5", "popular": false, "badge": "", "price": 59, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/A_cup_of_black_tea.jpg/960px-A_cup_of_black_tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 30, "name": "اعشاب", "category": "c5", "popular": false, "badge": "", "price": 33, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/A_cup_of_black_tea.jpg/960px-A_cup_of_black_tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 31, "name": "ابل سيدر", "category": "c5", "popular": false, "badge": "", "price": 54, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 32, "name": "باينبل سيدر", "category": "c5", "popular": false, "badge": "", "price": 56, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 33, "name": "هوت شوكلت", "category": "c5", "popular": false, "badge": "", "price": 59, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 34, "name": "مشروب البرد", "category": "c5", "popular": false, "badge": "", "price": 39, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 35, "name": "ستيك فيليه", "category": "c6", "popular": false, "badge": "", "price": 330, "desc": "ستيك لحم يقدم مع اختيارك من صوصات الليمون وأعشاب - مشروم وسبانخ-جبن ريكفورد- بيبر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 36, "name": "بلاك اند وايت", "category": "c6", "popular": false, "badge": "", "price": 290, "desc": "صدور الدجاج مع قطع من اللحم البلدي", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 37, "name": "تشيكن ميلانو", "category": "c6", "popular": false, "badge": "", "price": 280, "desc": "فراخ كريسبي مغطاه بلحم البلونيز والجبن", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 38, "name": "سويت اند ساور", "category": "c6", "popular": false, "badge": "", "price": 210, "desc": "قطع دجاج مع صوص السويت اند ساور", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 39, "name": "تشيكن جريل", "category": "c6", "popular": false, "badge": "", "price": 220, "desc": "يقدم مع اختيارك من صوصات الليمون وأعشاب - مشروم وسبانخ جبن ريكفورد- بيبر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 40, "name": "بيف استرجانوف", "category": "c6", "popular": false, "badge": "", "price": 240, "desc": "شرائح اللحم تقدم مع صوص المشروم والفلفل الالوان", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 41, "name": "ايطالية جريلي", "category": "c6", "popular": false, "badge": "", "price": 260, "desc": "صدور الدجاج مع طبقات من المشروم وشرائح الشيدر و شرائح التركي المدخن", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 42, "name": "تشيكن هاواي", "category": "c6", "popular": false, "badge": "", "price": 210, "desc": "فراخ جريل بصوص الكاري مع الخضار وقطع الاناناس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 43, "name": "وافل نوتيلا", "category": "c7", "popular": false, "badge": "", "price": 149, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 44, "name": "وافل شوكليت", "category": "c7", "popular": false, "badge": "", "price": 74, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 45, "name": "وافل توفى", "category": "c7", "popular": false, "badge": "", "price": 84, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 46, "name": "وافل ميكس فروت", "category": "c7", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 47, "name": "وافل سنيكرز", "category": "c7", "popular": false, "badge": "", "price": 138, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Calamari_and_Rice_on_a_White_Plate.jpg/960px-Calamari_and_Rice_on_a_White_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 48, "name": "وافل كيت كات", "category": "c7", "popular": false, "badge": "", "price": 138, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 49, "name": "وافل كابري", "category": "c7", "popular": false, "badge": "", "price": 138, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 50, "name": "وافل كيندر", "category": "c7", "popular": false, "badge": "", "price": 138, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 51, "name": "وافل لوتس", "category": "c7", "popular": false, "badge": "", "price": 176, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 52, "name": "وافل فسدق", "category": "c7", "popular": false, "badge": "", "price": 176, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 53, "name": "وافل هاف اند هاف", "category": "c7", "popular": false, "badge": "", "price": 176, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 54, "name": "وافل اوربانو", "category": "c7", "popular": false, "badge": "", "price": 168, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 55, "name": "تشيز كيك كلاسيك", "category": "c7", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 56, "name": "تشيز شوكليت", "category": "c7", "popular": false, "badge": "", "price": 18, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 57, "name": "تشيز بلوبيري", "category": "c7", "popular": false, "badge": "", "price": 39, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 58, "name": "تشيز نوتيلا", "category": "c7", "popular": false, "badge": "", "price": 39, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 59, "name": "تشيز فراولة", "category": "c7", "popular": false, "badge": "", "price": 19, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 60, "name": "سينابون", "category": "c7", "popular": false, "badge": "", "price": 68, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 61, "name": "تيراميسو", "category": "c7", "popular": false, "badge": "", "price": 88, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 62, "name": "ديسباسيتو", "category": "c7", "popular": false, "badge": "", "price": 96, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 63, "name": "مولتن كيك", "category": "c7", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 64, "name": "ميني مولتن كيك", "category": "c7", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 65, "name": "ام على", "category": "c7", "popular": false, "badge": "", "price": 98, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 66, "name": "فوتتشيني كريب", "category": "c7", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 67, "name": "كريب رول", "category": "c7", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Crepe_with_nutella_and_fruits.jpg/960px-Crepe_with_nutella_and_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 68, "name": "اكلير", "category": "c7", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 69, "name": "كلاسيك برجر", "category": "c8", "popular": false, "badge": "", "price": 149, "desc": "بيف برجر يقدم مع الخس والطماطم والمايونيز", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 70, "name": "مشروم برجر", "category": "c8", "popular": false, "badge": "", "price": 194, "desc": "بيف برجر يقدم مع صوص المشروم والجبن الشيدر ومايونيز وخس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 71, "name": "تشيز برجر", "category": "c8", "popular": false, "badge": "", "price": 210, "desc": "بيف برجر يقدم مع الجبن والمايونيز والطماطم والخس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 72, "name": "امريكان برجر", "category": "c8", "popular": false, "badge": "", "price": 210, "desc": "بيف برجر يقدم مع السلامي و الشيدر والمايونيز والطماطم والخس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 73, "name": "موتزاريلا برجر", "category": "c8", "popular": false, "badge": "", "price": 210, "desc": "بيف برجر يقدم مع السلامي والجبن الشيدر والمايونيز والطماطم والخس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 74, "name": "باربيكيو برجر", "category": "c8", "popular": false, "badge": "", "price": 198, "desc": "بيف برجر يقدم مع باربيكيو صوص والشيدر والمايونيز والطماطم والخس", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 75, "name": "اوربانو برجر", "category": "c8", "popular": false, "badge": "", "price": 249, "desc": "بيف برجر بطريقة و خلطة اوربانو الخاصة", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 76, "name": "فراخ كرسبي", "category": "c9", "popular": false, "badge": "", "price": 159, "desc": "الدجاج المقرمش مع التركي المدخن والخس والمايونيز والخبز", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 77, "name": "توستر", "category": "c9", "popular": false, "badge": "", "price": 168, "desc": "دجاج مشوي يقدم مع الفلفل الالوان وصوص المشروم والجبن الموتزاريلا وخبز التورتيا", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 78, "name": "هوت دوج مكسيكي", "category": "c9", "popular": false, "badge": "", "price": 136, "desc": "الهوت دوج علي الطريقة المكسيكسة والفلفل اللوان والشيلى صوص والخبز", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg/960px-Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 79, "name": "سجق بلدى مشوي", "category": "c9", "popular": false, "badge": "", "price": 164, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg/960px-Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 80, "name": "فيلاديفيا ستيك", "category": "c9", "popular": false, "badge": "", "price": 186, "desc": "لحم فيلية شرائح مع فلفل الوان وبصل مكرمل و موزاريللا", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 81, "name": "شريمبو", "category": "c9", "popular": false, "badge": "", "price": 190, "desc": "سوبيا وجمبري فرايد + صوص تارتار", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 82, "name": "تشيكن رانش", "category": "c9", "popular": false, "badge": "", "price": 168, "desc": "قطع الفراخ الجريل بصوص الرانش مع قطع سموك بيف", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 83, "name": "تشيكن بانيه", "category": "c9", "popular": false, "badge": "", "price": 159, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 84, "name": "تشيكن استربس", "category": "c10", "popular": false, "badge": "", "price": 109, "desc": "اصابع الدجاج المقرمشة تقدم مع شيلي صوص الحار", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 85, "name": "اصابع موتزاريلا", "category": "c10", "popular": false, "badge": "", "price": 68, "desc": "تقدم مع صوص المارينارا", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 86, "name": "تشيكن كاساديا", "category": "c10", "popular": false, "badge": "", "price": 115, "desc": "قطع الدجاج المشوي مع الخضروات والجبن الموزاريلا في خبز التورتيا", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 87, "name": "بطاطس مقلية", "category": "c10", "popular": false, "badge": "", "price": 39, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Argentine-Style_French_Fries_and_Fried_Egg.jpg/960px-Argentine-Style_French_Fries_and_Fried_Egg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 88, "name": "فرايز تشيز", "category": "c10", "popular": false, "badge": "", "price": 85, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 89, "name": "جمبري فرايد", "category": "c10", "popular": false, "badge": "", "price": 110, "desc": "قطع الجمبري مع صوص التارتار", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2020-02-19_16_36_50_Two_pieces_of_fried_chicken_accompanying_a_Hungry-Man_Selects_Classic_Fried_Chicken_TV_dinner_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 90, "name": "سبرينج رول", "category": "c10", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 91, "name": "سلطة سيزار", "category": "c11", "popular": false, "badge": "", "price": 149, "desc": "تقدم مع شرائح التوست المحمص وخس الكابوتشا ودريسنج السيزار مع جبن البارميزان", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Argentine_cucumber_salad_with_balsamic_vinegar.jpg/960px-Argentine_cucumber_salad_with_balsamic_vinegar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 92, "name": "سلطة تونه", "category": "c11", "popular": false, "badge": "", "price": 159, "desc": "تقدم مع الخس والجرجير والبصل والطماطم والفلفل وحبات الفاصوليا وشرائح الزيتون مع دريسنج الفينيجريت", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Argentine_cucumber_salad_with_balsamic_vinegar.jpg/960px-Argentine_cucumber_salad_with_balsamic_vinegar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 93, "name": "سلطة يونانية", "category": "c11", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Argentine_cucumber_salad_with_balsamic_vinegar.jpg/960px-Argentine_cucumber_salad_with_balsamic_vinegar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 94, "name": "سلطة الروكا", "category": "c11", "popular": false, "badge": "", "price": 68, "desc": "جرجير مع قطع التفاح وطماطم الشيري", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Argentine_cucumber_salad_with_balsamic_vinegar.jpg/960px-Argentine_cucumber_salad_with_balsamic_vinegar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 95, "name": "فطار شرقي", "category": "c12", "popular": false, "badge": "", "price": 135, "desc": "خبز-فول-بيض-طعمية-جبن-عسل ابيض-شاي", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 96, "name": "فطار فلاحي", "category": "c12", "popular": false, "badge": "", "price": 119, "desc": "فطير مشلتت - مش فلاحي - عسل - طحينة - بيض بالزبدة", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 97, "name": "فطار امريكي", "category": "c12", "popular": false, "badge": "", "price": 135, "desc": "توست-هوت دوج-بيض-بطاطس مقلية-شيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 98, "name": "كلوب ساندوتش", "category": "c12", "popular": false, "badge": "", "price": 129, "desc": "قطع دجاج - شرائح لانشون بيض مقلي-توست-بطاطس - جبن-خضار", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 99, "name": "ميلتد تشيز", "category": "c12", "popular": false, "badge": "", "price": 129, "desc": "توست-شيدر - رومي - لانشون موتزريلا-بطاطس مقلية", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 100, "name": "اسبانيش اومليت", "category": "c12", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 101, "name": "فطار اوربانو", "category": "c12", "popular": false, "badge": "", "price": 159, "desc": "توست جبن شيدر-شرائح لانشون-صوص طماطم-سلطة تونة-هوتدوج-دريسنج", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 102, "name": "كساديا بيض", "category": "c12", "popular": false, "badge": "", "price": 109, "desc": "بيض يقدم مع مزيج من الجبن وعيش التورتيا", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 103, "name": "كرواسو كلاسيك", "category": "c12", "popular": false, "badge": "", "price": 64, "desc": "ميكس تشيز - بيف بيكون - تركي مدخن", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg/960px-Big_Breakfast%2C_Crooked_Spire%2C_Midland%2C_2026_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 104, "name": "شوربة تشكين كورن", "category": "c13", "popular": false, "badge": "", "price": 79, "desc": "قطع الدجاج مع حبات الذرة", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Amy%27s_lentil_vegetable_soup.jpg/960px-Amy%27s_lentil_vegetable_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 105, "name": "شوربة عدس", "category": "c13", "popular": false, "badge": "", "price": 59, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Amy%27s_lentil_vegetable_soup.jpg/960px-Amy%27s_lentil_vegetable_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 106, "name": "شوربة كريمة", "category": "c13", "popular": false, "badge": "", "price": 98, "desc": "مع قطع الدجاج والمشروم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Amy%27s_lentil_vegetable_soup.jpg/960px-Amy%27s_lentil_vegetable_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 107, "name": "شوربة سي فود", "category": "c13", "popular": false, "badge": "", "price": 115, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/A_Plate_of_Fried_Fish.jpg/960px-A_Plate_of_Fried_Fish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 108, "name": "شوربة بيف كانترى", "category": "c13", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Amy%27s_lentil_vegetable_soup.jpg/960px-Amy%27s_lentil_vegetable_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 109, "name": "شوربة بصل", "category": "c13", "popular": false, "badge": "", "price": 69, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Amy%27s_lentil_vegetable_soup.jpg/960px-Amy%27s_lentil_vegetable_soup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 110, "name": "وجبة ديزني", "category": "c14", "popular": false, "badge": "", "price": 149, "desc": "شرائح الدجاج الكريسي تقدم مع البطاطس المقلية وصوص الباربيكيو و عصير فريش", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 111, "name": "وجبة سمبا", "category": "c14", "popular": false, "badge": "", "price": 110, "desc": "بيتزا مارجريتا حجم وسط تقدم مع أصابع البطاطس المقلية والعصير الفريش", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 112, "name": "وجبة سنو وايت", "category": "c14", "popular": false, "badge": "", "price": 119, "desc": "باستا ريد مع بانية وبطاطس وعصير", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 113, "name": "وجبة ميكي", "category": "c14", "popular": false, "badge": "", "price": 119, "desc": "ساندوتش برجر مع بطاطس و عصير", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 114, "name": "باستا اسكامبى", "category": "c15", "popular": false, "badge": "", "price": 199, "desc": "مكرونة بنا تقدم مع الصوص الابيض والجمبري مع قطع الدجاج الكريسبى", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 115, "name": "باستا كاربونارا", "category": "c15", "popular": false, "badge": "", "price": 180, "desc": "مكرونة تقدم مع الصوص الابيض و شرائح التركي المدخن", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 116, "name": "باستا نجرسكو لارج", "category": "c15", "popular": false, "badge": "", "price": 219, "desc": "مكرونة تقدم مع الصوص الابيض وشرائح الدجاج والمشروم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 117, "name": "باستا نجرسكو ميدييم", "category": "c15", "popular": false, "badge": "", "price": 139, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 118, "name": "باستا سى فود", "category": "c15", "popular": false, "badge": "", "price": 249, "desc": "مكرونة تقدم مع الصوص الأبيض وقطع الجمبري والكاليماري", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 119, "name": "باستا بيف بيبر", "category": "c15", "popular": false, "badge": "", "price": 229, "desc": "مكرونه تقدم مع الصوص البنى الحار مع شرائح اللحم البلدي والفلفل الألوان", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 120, "name": "باستا بولونيز", "category": "c15", "popular": false, "badge": "", "price": 160, "desc": "مكرونة بالصوص الاحمر وتقدم مع اللحم المفروم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 121, "name": "باستا الفريدو", "category": "c15", "popular": false, "badge": "", "price": 170, "desc": "مكرونة بالصوص الابيض وقطع الفراخ", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 122, "name": "باستا بلو تشيز", "category": "c15", "popular": false, "badge": "", "price": 190, "desc": "مكرونة بصوص البلو تشيز الشهي مع قطع الفراخ", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg/960px-Argentine_Tirabuz%C3%B3n_Molto_pasta_stew_with_ground_beef_and_tomato_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 123, "name": "بيتزا رول اوريانو", "category": "c16", "popular": false, "badge": "", "price": 194, "desc": "لفائف محشية بالسلامي وسموك بيف و تركي مدخن واللحم المفروم مع فرايز", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 124, "name": "بيتزا سي فود", "category": "c16", "popular": false, "badge": "", "price": 268, "desc": "قطع الكاليماري و الجمبري و السمك مع شرائح الفلفل و الزيتون", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 125, "name": "بيتزا تونة", "category": "c16", "popular": false, "badge": "", "price": 219, "desc": "قطع التونة مع شرائح الفلفل و الزيتون", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 126, "name": "بيتزا هوت دوج", "category": "c16", "popular": false, "badge": "", "price": 159, "desc": "قطع الهوت دوج مع الشرائح الفلفل و الزيتون", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg/960px-Bacon_egg_sausage_beans_tomatoes_at_Starmugs_Cafe_on_Lordship_Lane_Tottenham_London_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 127, "name": "بيتزا تشكين (باربيكيو / رانش)", "category": "c16", "popular": false, "badge": "", "price": 189, "desc": "شرائح الدجاج مع صوص الباربيكيو/ رانش", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 128, "name": "بيتزا بيبروني", "category": "c16", "popular": false, "badge": "", "price": 170, "desc": "شرائح البيبروني مع الفلفل و الزيتون", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 129, "name": "بيتزا ميكس جبن", "category": "c16", "popular": false, "badge": "", "price": 180, "desc": "الجبن الشيدر والرومي و الموتزاريلا و الريكفورد", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 130, "name": "بيتزا فونجي", "category": "c16", "popular": false, "badge": "", "price": 144, "desc": "شرائح المشروم الفريش مع الفلفل و الزيتون", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 131, "name": "بيتزا تشيز برجر", "category": "c16", "popular": false, "badge": "", "price": 200, "desc": "تقدم بقطع البرجر و صوص الشيدر", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/190524-classic-american-cheeseburger-ew-207p.jpg/960px-190524-classic-american-cheeseburger-ew-207p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 132, "name": "بيتزا فور سيزون", "category": "c16", "popular": false, "badge": "", "price": 200, "desc": "اربع اجزاء من السلامي - الفراخ - السجق - هوت دوج", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 133, "name": "بيتزا مارجريتا", "category": "c16", "popular": false, "badge": "", "price": 110, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 134, "name": "شيري كولا", "category": "c17", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/DFC_4887_Rows_of_colorful_glass_soda_bottles_on_display_at_a_bustling_night_market_in_Sattahip_Chon_Buri.jpg/960px-DFC_4887_Rows_of_colorful_glass_soda_bottles_on_display_at_a_bustling_night_market_in_Sattahip_Chon_Buri.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 135, "name": "سوفت درينك", "category": "c17", "popular": false, "badge": "", "price": 40, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 136, "name": "موهيتو", "category": "c17", "popular": false, "badge": "", "price": 68, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 137, "name": "أيس بيري مانجو", "category": "c17", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 138, "name": "باشون ليمون", "category": "c17", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 139, "name": "أيس كوكوت ستروبيري", "category": "c17", "popular": false, "badge": "", "price": 79, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 140, "name": "ريدبول / ريدبول فليفر", "category": "c17", "popular": false, "badge": "", "price": 110, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 141, "name": "مياه صغيرة", "category": "c17", "popular": false, "badge": "", "price": 15, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Blue_Waters_bottle_no_label.jpg/960px-Blue_Waters_bottle_no_label.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 142, "name": "عصائر فريش", "category": "c18", "popular": false, "badge": "", "price": 64, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 143, "name": "ليمون نعناع", "category": "c18", "popular": false, "badge": "", "price": 54, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 144, "name": "كيوي", "category": "c18", "popular": false, "badge": "", "price": 85, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 145, "name": "افوكادو", "category": "c18", "popular": false, "badge": "", "price": 144, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 146, "name": "مانجو مادنس", "category": "c18", "popular": false, "badge": "", "price": 72, "desc": "خوخ - ايس كريم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 147, "name": "ميلانو", "category": "c18", "popular": false, "badge": "", "price": 78, "desc": "خوخ - مانجو - ايس كريم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 148, "name": "بينكي", "category": "c18", "popular": false, "badge": "", "price": 98, "desc": "فراولة - رمان - ايس كريم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 149, "name": "أنكرمان", "category": "c18", "popular": false, "badge": "", "price": 68, "desc": "فراولة - مانجو - ايس كريم", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 150, "name": "فلوريدا", "category": "c18", "popular": false, "badge": "", "price": 78, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg/960px-Alcohol-free_mojito_in_Helsinki%2C_Finland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 151, "name": "اوريو مادنيس", "category": "c19", "popular": false, "badge": "", "price": 115, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 152, "name": "فروت سلاط", "category": "c19", "popular": false, "badge": "", "price": 98, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 153, "name": "فروت سلاط أيس", "category": "c19", "popular": false, "badge": "", "price": 124, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 154, "name": "بوله أيس كريم", "category": "c19", "popular": false, "badge": "", "price": 39, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 155, "name": "أيس فروت مادنيس", "category": "c19", "popular": false, "badge": "", "price": 115, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 156, "name": "ميلك فانيليا", "category": "c20", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 157, "name": "ميلك شوكلت", "category": "c20", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 158, "name": "ميلك فراوله", "category": "c20", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 159, "name": "ميلك مانجو", "category": "c20", "popular": false, "badge": "", "price": 94, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg/960px-Argentine_chicken_burger_sandwich_with_lettuce%2C_tomato%2C_fried_egg%2C_and_mozzarella_cheese_on_Don_Yeyo_bun_-_Alternate_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 160, "name": "ميلك اوريو", "category": "c20", "popular": false, "badge": "", "price": 105, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 161, "name": "كيت كات", "category": "c20", "popular": false, "badge": "", "price": 129, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 162, "name": "سنيكرز", "category": "c20", "popular": false, "badge": "", "price": 129, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Calamari_and_Rice_on_a_White_Plate.jpg/960px-Calamari_and_Rice_on_a_White_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 163, "name": "مالتيزر", "category": "c20", "popular": false, "badge": "", "price": 129, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 164, "name": "ميلك فسدق", "category": "c20", "popular": false, "badge": "", "price": 188, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 165, "name": "ميلك تشيزكيك", "category": "c20", "popular": false, "badge": "", "price": 149, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Chocolate_dessert%2C_Hetschbach.jpg/960px-Chocolate_dessert%2C_Hetschbach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}, {"id": 166, "name": "ميلك لوتس", "category": "c20", "popular": false, "badge": "", "price": 188, "desc": "", "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/960px-2023-03-18_16_37_55_Bowl_and_Basket_Pistachio_Almond_ice_cream_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "hasSizes": false, "sizes": [], "addons": []}];
+
+const COMBO = { key: 'none', id: 0, name: '', price: 0 };
+
+const state = {
+  selectedCategory: 'all', searchQuery: '', orderMode: 'table', tableNumber: 'ترابيزة 3',
+  cart: [], activeModalItem: null, modalSelectedSizeIndex: 0, modalSelectedAddons: [], modalQty: 1
+};
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const ICON_MINUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+
+
+/* ---------- تعبئة الصفحة من SITE ---------- */
+function renderSite() {
+  document.title = SITE.brand + ' — اطلب من الموبايل';
+  $('brandName').textContent = SITE.brand;
+  $('brandTagline').textContent = SITE.tagline;
+  $('brandHours').textContent = SITE.hours;
+
+  $('tableNumberSelect').innerHTML = (SITE.tables || []).map((t, i) =>
+    `<option${i === 0 ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  state.tableNumber = (SITE.tables && SITE.tables[0]) || '';
+
+  const n = SITE.notice || {};
+  const showNotice = !!(n.title || n.text);
+  $('noticeBox').classList.toggle('hidden', !showNotice);
+  $('noticeLabel').textContent = n.label || '';
+  $('noticeTitle').textContent = n.title || '';
+  $('noticeText').textContent = n.text || '';
+
+  const f = SITE.footer || {};
+  $('footerTitle').textContent = f.title || SITE.brand;
+  $('footerLine').textContent = f.line || '';
+  $('footerCredit').textContent = f.credit || '';
+  $('footerCredit').classList.toggle('hidden', !f.credit);
+
+  if (!SITE.delivery) {
+    $('modeDeliveryBtn').classList.add('hidden');
+    $('modeTableBtn').style.gridColumn = 'span 2';
+  }
 }
-onScroll();window.addEventListener('scroll',onScroll,{passive:true});
 
-// scroll spy
-if('IntersectionObserver' in window){
-  const spy=new IntersectionObserver(es=>{
-    es.forEach(e=>{
-      if(!e.isIntersecting)return;
-      const id=e.target.id;
-      chips.forEach(c=>{
-        const on=c.getAttribute('href')==='#'+id;
-        c.classList.toggle('active',on);
-        if(on){const r=c.getBoundingClientRect(),rr=document.getElementById('rail').getBoundingClientRect();
-          if(r.left<rr.left||r.right>rr.right)c.scrollIntoView({inline:'center',block:'nearest',behavior:reduce?'auto':'smooth'});}
-      });
-    });
-  },{rootMargin:'-45% 0px -50% 0px'});
-  secs.forEach(s=>spy.observe(s));
-}
+document.addEventListener('DOMContentLoaded', renderSite);
 
-// search
-const wrap=document.getElementById('searchwrap'),q=document.getElementById('q'),empty=document.getElementById('emptyState');
-document.getElementById('searchBtn').onclick=()=>{wrap.classList.add('open');setTimeout(()=>q.focus(),120);};
-document.getElementById('qclose').onclick=()=>{wrap.classList.remove('open');q.value='';filter('');};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){wrap.classList.remove('open');q.value='';filter('');}});
-function filter(t){
-  t=t.trim();
-  let hits=0;
-  secs.forEach(s=>{
-    let n=0;
-    s.querySelectorAll('.item').forEach(it=>{
-      const hit=!t||it.dataset.k.includes(t);
-      it.style.display=hit?'':'none';
-      if(hit)n++;
-    });
-    s.style.display=n?'':'none';
-    hits+=n;
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategories(); renderMenu(); updateCartUI();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  ['previewModal', 'cartDrawer', 'itemModal'].some(id => {
+    if (!$(id).classList.contains('hidden')) { $(id).classList.add('hidden'); syncLock(); return true; }
   });
-  document.querySelectorAll('.band').forEach(x=>x.style.display=t?'none':'');
-  empty.classList.toggle('on',t&&hits===0);
+});
+
+function syncLock() {
+  const open = ['itemModal', 'cartDrawer', 'previewModal'].some(id => !$(id).classList.contains('hidden'));
+  document.documentElement.classList.toggle('lock', open);
 }
-q.addEventListener('input',e=>filter(e.target.value));
+
+/* ---------- order mode ---------- */
+function setOrderMode(mode) {
+  state.orderMode = mode;
+  const isTable = mode === 'table';
+  $('modeTableBtn').setAttribute('aria-checked', isTable);
+  $('modeDeliveryBtn').setAttribute('aria-checked', !isTable);
+  $('tableSelectorBox').classList.toggle('hidden', !isTable);
+  $('deliveryHintBox').classList.toggle('hidden', isTable);
+}
+function updateTableNumber(val) { state.tableNumber = val; showToast(`تم اختيار ${val}`); }
+
+/* ---------- categories / search ---------- */
+function renderCategories() {
+  $('categoryTabs').innerHTML = CATEGORIES.map(c =>
+    `<button class="tab" role="tab" aria-selected="${state.selectedCategory === c.id}" onclick="selectCategory('${c.id}')">${c.name}</button>`
+  ).join('');
+}
+function selectCategory(id) { state.selectedCategory = id; renderCategories(); renderMenu(); }
+function handleSearch(val) {
+  state.searchQuery = val.trim();
+  $('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+  renderMenu();
+}
+function clearSearch() { $('searchInput').value = ''; handleSearch(''); }
+function resetFilters() { clearSearch(); selectCategory('all'); }
+
+/* ---------- menu ---------- */
+function renderMenu() {
+  const filtered = MENU_ITEMS.filter(item => {
+    const inCat = state.selectedCategory === 'all' ? true
+      : state.selectedCategory === 'popular' ? item.popular
+      : item.category === state.selectedCategory;
+    const q = state.searchQuery;
+    return inCat && (!q || item.name.includes(q) || item.desc.includes(q));
+  });
+
+  const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
+  $('currentCategoryTitle').textContent = state.searchQuery ? `نتائج البحث عن "${state.searchQuery}"` : (cat ? cat.name : 'كل الأصناف');
+  $('itemsCountLabel').textContent = `${filtered.length} صنف`;
+
+  const empty = filtered.length === 0;
+  $('emptyState').classList.toggle('hidden', !empty);
+  $('menuContainer').innerHTML = empty ? '' : filtered.map(item => {
+    const qty = state.cart.filter(c => c.itemId === item.id).reduce((s, c) => s + c.qty, 0);
+    const control = qty > 0
+      ? `<div class="stepper">
+           <button class="round" onclick="quickDecreaseItem(${item.id})" aria-label="تقليل">${ICON_MINUS}</button>
+           <span class="n">${qty}</span>
+           <button class="round fill" onclick="openItemModal(${item.id})" aria-label="زيادة">${ICON_PLUS}</button>
+         </div>`
+      : `<button class="round fill" onclick="quickAddSimple(${item.id})" aria-label="أضف ${esc(item.name)}">${ICON_PLUS}</button>`;
+    return `
+      <li class="item">
+        <div class="item-body">
+          <button class="item-name" onclick="openItemModal(${item.id})">${esc(item.name)}</button>
+          ${item.badge ? `<span class="item-tag">${esc(item.badge)}</span>` : ''}
+          <p class="item-desc">${esc(item.desc)}</p>
+          <div class="item-foot">
+            <span class="item-price">${fmt(item.price)}<small>ج.م</small></span>
+            ${control}
+          </div>
+        </div>
+        <button class="thumb" onclick="openItemModal(${item.id})" aria-label="تفاصيل ${esc(item.name)}" tabindex="-1">
+          <img src="${item.image}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(item.name).charAt(0)}'))">
+        </button>
+      </li>`;
+  }).join('');
+}
+
+function addToCart(entry) {
+  const i = state.cart.findIndex(c => c.cartKey === entry.cartKey);
+  if (i > -1) state.cart[i].qty += entry.qty; else state.cart.push(entry);
+}
+function refresh() { renderMenu(); updateCartUI(); }
+
+function quickAddCombo() {
+  addToCart({ cartKey: COMBO.key, itemId: COMBO.id, name: COMBO.name, unitPrice: COMBO.price, qty: 1, sizeName: '', addonsNames: [], note: '' });
+  refresh(); showToast('تمت إضافة عرض اليوم');
+}
+function quickAddSimple(itemId) {
+  const item = MENU_ITEMS.find(i => i.id === itemId); if (!item) return;
+  const size = item.hasSizes && item.sizes.length ? item.sizes[0] : null;
+  const sizeName = size ? size.name : '';
+  addToCart({ cartKey: `${item.id}_${sizeName}__`, itemId: item.id, name: item.name,
+    unitPrice: item.price + (size ? size.extraPrice : 0), qty: 1, sizeName, addonsNames: [], note: '' });
+  refresh(); showToast(`تمت إضافة ${item.name}`);
+}
+function quickDecreaseItem(itemId) {
+  for (let i = state.cart.length - 1; i >= 0; i--) {
+    if (state.cart[i].itemId === itemId) {
+      if (state.cart[i].qty > 1) state.cart[i].qty -= 1; else state.cart.splice(i, 1);
+      break;
+    }
+  }
+  refresh();
+}
+
+/* ---------- item sheet ---------- */
+function openItemModal(itemId) {
+  const item = MENU_ITEMS.find(i => i.id === itemId); if (!item) return;
+  Object.assign(state, { activeModalItem: item, modalSelectedSizeIndex: 0, modalSelectedAddons: [], modalQty: 1 });
+
+  $('modalCover').innerHTML = `
+    <img src="${item.image}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'${esc(item.name).charAt(0)}'}))">
+    <button class="close" onclick="closeItemModal()" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+
+  $('modalItemName').textContent = item.name;
+  $('modalItemDesc').textContent = item.desc;
+  $('modalBasePrice').textContent = fmt(item.price);
+  $('modalItemNote').value = '';
+  $('modalQtyValue').textContent = '1';
+
+  const hasSizes = item.hasSizes && item.sizes.length > 0;
+  $('modalSizesSection').classList.toggle('hidden', !hasSizes);
+  if (hasSizes) renderModalSizes();
+
+  const hasAddons = item.addons && item.addons.length > 0;
+  $('modalAddonsSection').classList.toggle('hidden', !hasAddons);
+  if (hasAddons) renderModalAddons();
+
+  updateModalButtonPrice();
+  $('itemModal').classList.remove('hidden'); syncLock();
+}
+
+function priceLabel(n, zeroText) {
+  if (n === 0) return zeroText;
+  return n > 0 ? `+${fmt(n)} ج.م` : `−${fmt(Math.abs(n))} ج.م`;
+}
+function renderModalSizes() {
+  const item = state.activeModalItem;
+  $('modalSizesContainer').innerHTML = item.sizes.map((s, i) => `
+    <label class="opt radio">
+      <input type="radio" name="size" ${i === state.modalSelectedSizeIndex ? 'checked' : ''} onchange="selectModalSize(${i})">
+      <span class="mark"></span>
+      <span class="nm">${esc(s.name)}</span>
+      <span class="pr">${priceLabel(s.extraPrice, '')}</span>
+    </label>`).join('');
+}
+function selectModalSize(i) { state.modalSelectedSizeIndex = i; updateModalButtonPrice(); }
+
+function renderModalAddons() {
+  const item = state.activeModalItem;
+  $('modalAddonsContainer').innerHTML = item.addons.map((a, i) => `
+    <label class="opt check">
+      <input type="checkbox" onchange="toggleModalAddon(${i})">
+      <span class="mark"></span>
+      <span class="nm">${esc(a.name)}</span>
+      <span class="pr">${priceLabel(a.price, 'مجاناً')}</span>
+    </label>`).join('');
+}
+function toggleModalAddon(i) {
+  const p = state.modalSelectedAddons.indexOf(i);
+  if (p > -1) state.modalSelectedAddons.splice(p, 1); else state.modalSelectedAddons.push(i);
+  updateModalButtonPrice();
+}
+function changeModalQty(d) {
+  state.modalQty = Math.max(1, state.modalQty + d);
+  $('modalQtyValue').textContent = state.modalQty;
+  updateModalButtonPrice();
+}
+function calculateModalUnitPrice() {
+  const item = state.activeModalItem; if (!item) return 0;
+  let unit = item.price;
+  if (item.hasSizes && item.sizes[state.modalSelectedSizeIndex]) unit += item.sizes[state.modalSelectedSizeIndex].extraPrice;
+  state.modalSelectedAddons.forEach(i => { if (item.addons[i]) unit += item.addons[i].price; });
+  return unit;
+}
+function updateModalButtonPrice() { $('modalTotalBtnPrice').textContent = fmt(calculateModalUnitPrice() * state.modalQty); }
+
+function confirmAddItemToCart() {
+  const item = state.activeModalItem; if (!item) return;
+  const sizeName = (item.hasSizes && item.sizes[state.modalSelectedSizeIndex]) ? item.sizes[state.modalSelectedSizeIndex].name : '';
+  const addonsNames = state.modalSelectedAddons.map(i => item.addons[i].name);
+  const note = $('modalItemNote').value.trim();
+  addToCart({ cartKey: `${item.id}_${sizeName}_${addonsNames.join(',')}_${note}`, itemId: item.id, name: item.name,
+    unitPrice: calculateModalUnitPrice(), qty: state.modalQty, sizeName, addonsNames, note });
+  const q = state.modalQty;
+  closeItemModal(); refresh();
+  showToast(`تمت إضافة ${q} × ${item.name}`);
+}
+function closeItemModal() { $('itemModal').classList.add('hidden'); syncLock(); }
+
+/* ---------- cart ---------- */
+function updateCartUI() {
+  const qty = state.cart.reduce((s, i) => s + i.qty, 0);
+  const total = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+  $('floatingCartBar').classList.toggle('hidden', qty === 0);
+  $('cartBadgeCount').textContent = qty;
+  $('cartBarTotal').textContent = fmt(total);
+}
+function openCartDrawer() {
+  if (!state.cart.length) return;
+  const isTable = state.orderMode === 'table';
+  $('cartOrderTypeSubtitle').textContent = isTable ? `داخل الكافيه، ${state.tableNumber}` : 'توصيل / تيك أواي';
+  $('deliveryAddressBox').classList.toggle('hidden', isTable);
+  renderCartItems();
+  $('cartDrawer').classList.remove('hidden'); syncLock();
+}
+function closeCartDrawer() { $('cartDrawer').classList.add('hidden'); syncLock(); }
+
+function renderCartItems() {
+  let subtotal = 0;
+  $('cartItemsList').innerHTML = state.cart.map((it, idx) => {
+    const t = it.unitPrice * it.qty; subtotal += t;
+    const det = [];
+    if (it.sizeName) det.push(`الحجم: ${esc(it.sizeName)}`);
+    if (it.addonsNames.length) det.push(`إضافات: ${it.addonsNames.map(esc).join('، ')}`);
+    if (it.note) det.push(`ملاحظة: ${esc(it.note)}`);
+    return `
+      <div class="line">
+        <div class="info">
+          <h4>${esc(it.name)}</h4>
+          ${det.length ? `<p class="det">${det.join(' | ')}</p>` : ''}
+          <p class="tot">${fmt(t)} ج.م</p>
+        </div>
+        <div class="stepper">
+          <button class="round" onclick="updateCartItemQty(${idx},-1)" aria-label="تقليل">${ICON_MINUS}</button>
+          <span class="n">${it.qty}</span>
+          <button class="round fill" onclick="updateCartItemQty(${idx},1)" aria-label="زيادة">${ICON_PLUS}</button>
+        </div>
+      </div>`;
+  }).join('');
+  $('summarySubtotal').textContent = fmt(subtotal);
+  $('summaryGrandTotal').textContent = fmt(subtotal);
+}
+function updateCartItemQty(i, d) {
+  state.cart[i].qty += d;
+  if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+  refresh();
+  if (!state.cart.length) closeCartDrawer(); else renderCartItems();
+}
+function clearCart() { state.cart = []; refresh(); closeCartDrawer(); showToast('تم مسح السلة'); }
+
+/* ---------- WhatsApp ---------- */
+function buildWhatsAppMessage() {
+  const name = $('customerNameInput').value.trim();
+  const address = $('deliveryAddressInput').value.trim();
+  const note = $('generalOrderNote').value.trim();
+  const sep = '----------------';
+  let total = 0;
+  const L = [`*طلب جديد - ${CAFE_NAME}*`, sep];
+
+  if (state.orderMode === 'table') {
+    L.push(`نوع الطلب: داخل الكافيه (${state.tableNumber})`);
+  } else {
+    L.push('نوع الطلب: توصيل / تيك أواي');
+    if (address) L.push(`العنوان / الموبايل: ${address}`);
+  }
+  if (name) L.push(`الاسم: ${name}`);
+  L.push(sep, '*الأصناف:*');
+
+  state.cart.forEach((it, i) => {
+    const t = it.unitPrice * it.qty; total += t;
+    let s = `${i + 1}. ${it.name} (×${it.qty}) - ${fmt(t)} ج.م`;
+    if (it.sizeName) s += `\n   الحجم: ${it.sizeName}`;
+    if (it.addonsNames.length) s += `\n   إضافات: ${it.addonsNames.join('، ')}`;
+    if (it.note) s += `\n   ملاحظة: ${it.note}`;
+    L.push(s);
+  });
+
+  L.push(sep, `*الإجمالي: ${fmt(total)} ج.م*`);
+  if (SITE.notice && SITE.notice.text) { L.push('', (SITE.notice.label || '') + ': ' + SITE.notice.text); }
+  if (note) L.push(`ملاحظات: ${note}`);
+  return L.join('\n');
+}
+
+let lastGeneratedWhatsAppUrl = '';
+function submitOrderToWhatsApp(previewOnly) {
+  if (!CAFE_WHATSAPP_NUMBER) { showToast('رقم واتساب المطعم مش متظبط في الصفحة'); return; }
+  if (!previewOnly && state.orderMode === 'delivery' && !$('deliveryAddressInput').value.trim()) {
+    showToast('اكتب عنوان التوصيل أو رقم الموبايل');
+    $('deliveryAddressInput').focus();
+    return;
+  }
+  const msg = buildWhatsAppMessage();
+  lastGeneratedWhatsAppUrl = `https://wa.me/${CAFE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  if (previewOnly) {
+    $('whatsappMessagePreviewText').textContent = msg;
+    $('previewModal').classList.remove('hidden'); syncLock();
+  } else {
+    window.open(lastGeneratedWhatsAppUrl, '_blank');
+  }
+}
+function openRealWhatsApp() { if (lastGeneratedWhatsAppUrl) window.open(lastGeneratedWhatsAppUrl, '_blank'); }
+function closePreview() { $('previewModal').classList.add('hidden'); syncLock(); }
+function copyPreviewMessage() {
+  const text = $('whatsappMessagePreviewText').textContent;
+  const done = () => showToast('تم نسخ الطلب');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallbackCopy);
+  } else { fallbackCopy(); }
+  function fallbackCopy() {
+    const ta = document.createElement('textarea'); ta.value = text;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+  }
+}
+
+function closeModalOnBackdrop(e, id) {
+  if (e.target.id === id) { $(id).classList.add('hidden'); syncLock(); }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  $('toastText').textContent = msg;
+  $('toastNotification').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toastNotification').classList.add('hidden'), 2200);
+}
 </script>
 </body>
 </html>
